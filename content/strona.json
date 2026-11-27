@@ -1,0 +1,52 @@
+{
+  "pokazuj_w_google": false,
+  "tytul_strony": "Auto-Naprawa Aleksander Urbański – mechanik, klimatyzacja i pomoc drogowa 24/7, Kolbudy",
+  "opis_google": "Warsztat samochodowy w Kolbudach od 1998 roku: mechanika pojazdowa, diagnostyka komputerowa, serwis klimatyzacji, doposażenie aut 4x4 i całodobowa pomoc drogowa. Umów wizytę online.",
+  "adres_strony": "https://wilczasty.github.io/auto-naprawa-urbanski/",
+  "podglad_zdjecie": "",
+  "hero": {
+    "napis": "od 1998 roku",
+    "tytul": "Auto-Naprawa Aleksander Urbański",
+    "opis": "Mechanika, klimatyzacja i pomoc drogowa.\nOsobowe, dostawcze i terenowe · Kolbudy i okolice",
+    "zdjecie": ""
+  },
+  "pomoc_drogowa": {
+    "telefon": "+48 604 347 953",
+    "opis": "Holowanie samochodów osobowych i motocykli – czynne całą dobę, 7 dni w tygodniu."
+  },
+  "kontakt": {
+    "naglowek": "Zadzwoń albo napisz",
+    "wstep": "Najszybciej złapiesz nas telefonicznie. Możesz też napisać – odpowiadamy zwykle w ciągu jednego dnia roboczego.",
+    "telefon": "+48 604 347 953",
+    "telefon2": "(58) 682 68 94",
+    "email": "autourbanski@wp.pl",
+    "adres": "Kolbudy (dokładny adres – do uzupełnienia)",
+    "obszar": "Kolbudy · Pruszcz Gdański · Gdańsk i okolice",
+    "mapa": "https://www.google.com/maps/dir/?api=1&destination=54.2697056%2C18.4584147",
+    "mapa_wspolrzedne": "54.2697056,18.4584147"
+  },
+  "godziny": [
+    {
+      "dni": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "od": "08:00",
+      "do": "17:00"
+    },
+    {
+      "dni": [
+        "6"
+      ],
+      "od": "08:00",
+      "do": "12:00"
+    }
+  ],
+  "social": {
+    "facebook": "",
+    "instagram": ""
+  }
+}

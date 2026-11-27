@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SZABLON strony „nie znaleziono” – wypełnia go build/build.mjs. Style są w środku pliku,
+     bo ta strona może się otworzyć pod dowolnym adresem (względne ścieżki do css/ by nie działały). -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Nie ma takiej strony · Auto-Naprawa Aleksander Urbański</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc000'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-weight='bold' font-size='26' fill='%2316181b' text-anchor='middle'%3EAU%3C/text%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 2rem 1.25rem;
+      background: #16181b; color: #e9eaec; text-align: center;
+      font: 400 1.05rem/1.6 system-ui, sans-serif;
+      border-top: 12px solid; border-image: repeating-linear-gradient(-45deg, #ffc000 0 14px, #16181b 14px 28px) 12;
+    }
+    main { max-width: 34rem; }
+    .kod { font: 800 clamp(5rem, 20vw, 9rem)/1 "Arial Narrow", Impact, sans-serif; color: #ffc000; margin: 0; letter-spacing: .05em; }
+    h1 { font: 700 clamp(1.8rem, 6vw, 2.6rem)/1.1 "Arial Narrow", Impact, sans-serif; text-transform: uppercase; margin: .3em 0 .6em; }
+    p { color: #a3a9b1; margin: 0 0 2rem; }
+    a.btn {
+      display: inline-block; padding: .95rem 1.9rem; border-radius: 3px; text-decoration: none;
+      font: 700 .95rem/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+      background: #ffc000; color: #16181b;
+    }
+    a:focus-visible { outline: 3px solid #ffc000; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kod">404</p>
+    <h1>Zjechałeś z trasy</h1>
+    <p>Ten adres nie istnieje albo strona została przeniesiona. Na stronie głównej znajdziesz usługi, wolne terminy i kontakt.</p>
+    <a class="btn" href="{{strona.adres_glowny}}">Wróć na stronę główną</a>
+  </main>
+</body>
+</html>

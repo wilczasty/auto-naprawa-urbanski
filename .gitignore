@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+NOTATKI.md
+node_modules/
+_site/

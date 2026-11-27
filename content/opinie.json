@@ -1,0 +1,15 @@
+{
+  "pokazuj": true,
+  "naglowek": "Co mówią kierowcy",
+  "min_gwiazdek": 4,
+  "ocena": "",
+  "liczba_opinii": "",
+  "link_google": "https://www.google.com/maps/search/?api=1&query=AUTO-NAPRAWA+Aleksander+Urba%C5%84ski+Kolbudy",
+  "opinie": [
+    { "autor": "Przykładowy klient", "gwiazdki": 5, "kiedy": "", "tekst": "PRZYKŁADOWA OPINIA – do podmiany na prawdziwą z Google. Szybka diagnoza, uczciwa wycena i auto gotowe na drugi dzień.", "przyklad": true },
+    { "autor": "Przykładowa klientka", "gwiazdki": 5, "kiedy": "", "tekst": "PRZYKŁADOWA OPINIA – do podmiany. Klimatyzacja znowu chłodzi, a w aucie nie śmierdzi już stęchlizną.", "przyklad": true },
+    { "autor": "Przykładowy kierowca", "gwiazdki": 5, "kiedy": "", "tekst": "PRZYKŁADOWA OPINIA – do podmiany. Laweta przyjechała w nocy w niecałą godzinę. Polecam.", "przyklad": true },
+    { "autor": "Przykładowy terenowiec", "gwiazdki": 4, "kiedy": "", "tekst": "PRZYKŁADOWA OPINIA – do podmiany. Lift i wyciągarka zamontowane porządnie, wszystko wytłumaczone.", "przyklad": true },
+    { "autor": "Opinia odfiltrowana", "gwiazdki": 2, "kiedy": "", "tekst": "Ta przykładowa opinia ma 2 gwiazdki – nie pokaże się na stronie, bo filtr przepuszcza od 4 gwiazdek.", "przyklad": true }
+  ]
+}

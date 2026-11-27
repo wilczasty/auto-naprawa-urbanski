@@ -1,0 +1,14 @@
+{
+  "oferta_naglowek": "Co robimy",
+  "wydarzenia_naglowek": "Co nowego w warsztacie",
+  "wydarzenia_podtytul": "Akcje sezonowe, zmiany godzin otwarcia i inne ważne informacje.",
+  "rezerwacja_naglowek": "Umów wizytę",
+  "rezerwacja_podtytul": "Wybierz usługę i wolny termin – wyślesz prośbę o rezerwację, a my potwierdzimy ją mailem lub telefonicznie.",
+  "rezerwacja_kroki": [
+    "Wybierz usługę, dzień i godzinę",
+    "Podaj dane i opisz problem",
+    "Potwierdzamy termin"
+  ],
+  "rezerwacja_po_wyslaniu": "Prośba o rezerwację została wysłana, a termin jest wstępnie zarezerwowany dla Ciebie. Potwierdzimy go mailem lub telefonicznie – zwykle w ciągu jednego dnia roboczego.",
+  "stopka_napis": "szerokiej drogi!"
+}

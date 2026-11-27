@@ -1,0 +1,12 @@
+{
+  "name": "auto-naprawa-urbanski",
+  "private": true,
+  "description": "Strona Auto-Naprawa Aleksander Urbański – budowanie: npm run build (wynik w _site/)",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

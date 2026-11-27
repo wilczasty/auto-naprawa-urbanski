@@ -1,0 +1,61 @@
+{
+  "podtytul": "Od wymiany oleju po lift zawieszenia – naprawiamy osobówki, dostawczaki i terenówki.",
+  "uslugi": [
+    {
+      "ikona": "klucz",
+      "tytul": "Serwis samochodowy",
+      "opis": "Mechanika pojazdowa w pełnym zakresie.",
+      "punkty": [
+        "diagnostyka komputerowa silnika – CDiF 3",
+        "naprawy i obsługa silników (oleje, rozrządy)",
+        "wymiana sprzęgła",
+        "naprawy zawieszeń (amortyzatory, sprężyny, resory)",
+        "naprawy układu hamulcowego",
+        "kontrola i regulacja geometrii i zbieżności kół",
+        "naprawy elektryczne"
+      ]
+    },
+    {
+      "ikona": "klima",
+      "tytul": "Serwis klimatyzacji",
+      "opis": "Chłodno latem, sucho i bez zapachu stęchlizny przez cały rok.",
+      "punkty": [
+        "serwis i naprawa klimatyzacji samochodowej (czynnik R134a)",
+        "gazowa kontrola szczelności",
+        "odgrzybianie (ozonowanie)"
+      ]
+    },
+    {
+      "ikona": "4x4",
+      "tytul": "Off-road i 4x4",
+      "opis": "Doposażenie aut terenowych.",
+      "punkty": [
+        "montaż wyciągarek",
+        "lift zawieszenia 4x4",
+        "dodatkowe oświetlenie i inne doposażenie"
+      ]
+    },
+    {
+      "ikona": "laweta",
+      "tytul": "Pomoc drogowa 24/7",
+      "opis": "Stanąłeś na trasie? Dzwoń o każdej porze.",
+      "punkty": [
+        "holowanie samochodów osobowych",
+        "holowanie motocykli",
+        "czynne całą dobę, 7 dni w tygodniu"
+      ]
+    }
+  ],
+  "pakiety": [
+    { "id": "DIAG", "nazwa": "Diagnostyka komputerowa", "minut": 60, "cena": "", "opis": "odczyt i analiza błędów" },
+    { "id": "KLIMA", "nazwa": "Serwis klimatyzacji", "minut": 60, "cena": "", "opis": "przegląd, nabicie, ozonowanie" },
+    { "id": "OLEJ", "nazwa": "Wymiana oleju i filtrów", "minut": 60, "cena": "", "opis": "olej, filtry, przegląd podstawowy" },
+    { "id": "NAPRAWA", "nazwa": "Naprawa / oględziny", "minut": 60, "cena": "", "opis": "opisz usterkę – wycenimy po oględzinach" }
+  ],
+  "faq": [
+    { "pytanie": "Czy muszę umawiać się przez stronę?", "odpowiedz": "Nie – rezerwacja online to wygoda, ale zawsze możesz po prostu zadzwonić: **+48 604 347 953** albo **(58) 682 68 94**." },
+    { "pytanie": "Jakie samochody naprawiacie?", "odpowiedz": "Osobowe, dostawcze i terenowe. Holujemy samochody osobowe i motocykle." },
+    { "pytanie": "Czy pomoc drogowa działa w nocy i w weekendy?", "odpowiedz": "Tak, pomoc drogowa jest czynna całą dobę, 7 dni w tygodniu. Dzwoń: **+48 604 347 953**." },
+    { "pytanie": "Ile kosztuje naprawa?", "odpowiedz": "To zależy od usterki. Najpierw diagnozujemy, potem podajemy wycenę – bez niespodzianek na rachunku." }
+  ]
+}

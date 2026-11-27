@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- SZABLON polityki prywatności – wypełnia go build/build.mjs. Dane administratora: panel → „Dane firmy (polityka prywatności)”,
+     okres usuwania danych: panel → „Rezerwacje – godziny i zasady”. Przy zmianie dostawców (np. hosting Cloudflare) zaktualizuj pkt 4–5.
+     UWAGA: to szablon przygotowany na start – przed publikacją dla klientów warto, żeby właściciel go przeczytał i potwierdził. -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{^strona.pokazuj_w_google}}<meta name="robots" content="noindex">
+  {{/strona.pokazuj_w_google}}<title>Polityka prywatności · Auto-Naprawa Aleksander Urbański</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fonty.css">
+  <style>
+    .policy { max-width: 760px; margin: 0 auto; padding: 4rem 1.25rem; }
+    .policy h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); }
+    .policy h2 { font-size: 1.6rem; margin-top: 2.2rem; }
+    .policy ul { padding-left: 1.2rem; }
+    .policy li { margin-bottom: .5rem; }
+    .policy .brak { background: #ffd2cc; padding: 0 .3em; }
+    .policy__data { color: var(--szary); font-size: .9rem; }
+  </style>
+</head>
+<body>
+<main class="policy">
+  <p><a href="{{strona.adres_glowny}}">← wróć na stronę</a></p>
+  <h1>Polityka prywatności</h1>
+  <p>Tutaj przeczytasz, jakie dane zbieramy przez tę stronę, po co, jak długo je przechowujemy i jakie masz prawa. Piszemy prosto, bez prawniczego żargonu.</p>
+
+  <h2>1. Kto jest administratorem danych</h2>
+  <p>Administratorem Twoich danych osobowych jest {{{firma.administrator_html}}}.</p>
+  <p>W każdej sprawie dotyczącej danych napisz do nas: <a href="mailto:{{firma.email}}">{{firma.email}}</a>.</p>
+
+  <h2>2. Jakie dane, po co i na jakiej podstawie</h2>
+  <ul>
+    <li><b>Formularz kontaktowy</b> – imię, e-mail, temat i treść wiadomości. Używamy ich, żeby odpowiedzieć na Twoje pytanie
+      albo przygotować wycenę. Podstawa: podjęcie działań na Twoje żądanie przed zawarciem umowy
+      (art. 6 ust. 1 lit. b RODO), a przy innych sprawach – nasz prawnie uzasadniony interes, czyli odpowiadanie na korespondencję (art. 6 ust. 1 lit. f RODO).</li>
+    <li><b>Rezerwacja wizyty</b> – imię, e-mail, telefon, wybrana usługa, termin, dane samochodu i opis usterki. Używamy ich, żeby
+      umówić wizytę, wykonać usługę, wysłać potwierdzenie, przypomnienie i ewentualne zmiany terminu. Podstawa: umowa i działania przed jej zawarciem (art. 6 ust. 1 lit. b RODO).</li>
+    <li><b>Rozliczenia</b> – dane potrzebne do rachunku lub faktury przechowujemy, bo wymagają tego przepisy podatkowe (art. 6 ust. 1 lit. c RODO).</li>
+    <li><b>Ochrona przed nadużyciami i ewentualne spory</b> – formularze mają limity wiadomości z jednego adresu e-mail, a w razie sporu
+      możemy użyć danych do obrony swoich praw. Podstawa: prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).</li>
+  </ul>
+  <p>Podanie danych jest dobrowolne, ale bez imienia i adresu e-mail (a przy rezerwacji – także telefonu) nie możemy odpowiedzieć na wiadomość ani przyjąć rezerwacji.</p>
+  <p>Nie podejmujemy wobec Ciebie żadnych decyzji w sposób zautomatyzowany i nie profilujemy Cię.</p>
+
+  <h2>3. Jak długo przechowujemy dane</h2>
+  <ul>
+    <li><b>Rezerwacje</b> – prośby nierozpatrzone, odrzucone i odwołane usuwamy z kalendarza od razu. Przy potwierdzonej wizycie
+      dane z kalendarza usuwane są automatycznie <b>{{rezerwacje.usuwanie_txt}} po wizycie</b>.</li>
+    <li><b>Korespondencja</b> (formularz kontaktowy, maile) – przez czas rozmowy, a potem nie dłużej niż {{rezerwacje.usuwanie_txt}}
+      od ostatniej wiadomości.</li>
+    <li><b>Dokumenty rozliczeniowe</b> – 5 lat od końca roku, w którym powstały (przepisy podatkowe).</li>
+    <li>Jeśli dojdzie do sporu – do jego zakończenia.</li>
+  </ul>
+
+  <h2>4. Komu przekazujemy dane</h2>
+  <p>Nie sprzedajemy danych i nie przekazujemy ich innym firmom w celach marketingowych. Korzystamy z usług dostawców, którzy przetwarzają dane w naszym imieniu:</p>
+  <ul>
+    <li><b>Google Ireland Limited</b> – poczta, Kalendarz Google i Google Apps Script, przez które działają formularz kontaktowy i rezerwacje,
+      a także mapa dojazdu (Mapy Google, tylko po kliknięciu „Pokaż mapę”);</li>
+    <li><b>GitHub, Inc.</b> – serwery, na których działa ta strona. Jak każdy serwer, zapisują w dziennikach techniczne dane odwiedzin (np. adres IP, rodzaj przeglądarki).</li>
+  </ul>
+  <p>Dane mogą otrzymać też organy publiczne, gdy wymaga tego prawo.</p>
+
+  <h2>5. Przekazywanie danych poza Europę</h2>
+  <p>Google i GitHub mogą przetwarzać dane także w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony
+    (EU-US Data Privacy Framework – obie firmy są w nim certyfikowane) lub standardowych klauzul umownych zatwierdzonych przez Komisję.</p>
+
+  <h2>6. Twoje prawa</h2>
+  <p>Masz prawo:</p>
+  <ul>
+    <li>dostępu do swoich danych i otrzymania ich kopii,</li>
+    <li>sprostowania (poprawienia) danych,</li>
+    <li>usunięcia danych,</li>
+    <li>ograniczenia przetwarzania,</li>
+    <li>przeniesienia danych,</li>
+    <li>sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie.</li>
+  </ul>
+  <p>Wystarczy napisać na <a href="mailto:{{firma.email}}">{{firma.email}}</a> – odpowiemy najpóźniej w ciągu miesiąca.
+    Masz też prawo złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, <a href="https://uodo.gov.pl" rel="noopener">uodo.gov.pl</a>).</p>
+
+  <h2>7. Pliki cookies i usługi zewnętrzne na stronie</h2>
+  <ul>
+    <li>Strona <b>nie zapisuje plików cookies</b> i nie używa narzędzi analitycznych ani reklamowych (np. Google Analytics, piksela Facebooka).</li>
+    <li>Fonty są wczytywane z tej samej strony, nie z serwerów Google.</li>
+    <li>Kalendarz rezerwacji pobiera wolne terminy, a formularze wysyłają wiadomości przez serwer Google (Google Apps Script) –
+      Twoja przeglądarka łączy się wtedy z Google (widoczny jest adres IP), bez plików cookies.</li>
+    <li>Mapa Google wczytuje się dopiero po kliknięciu „Pokaż mapę”. Google może wtedy zapisać swoje pliki cookies.</li>
+    <li>Linki do opinii w Google i do mediów społecznościowych to zwykłe linki – nic się z tych serwisów nie wczytuje, dopóki w nie nie klikniesz.</li>
+  </ul>
+
+  <p class="policy__data">Polityka obowiązuje od {{obowiazuje_od}}.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "przyjmuje_rezerwacje": true,
+  "komunikat_wstrzymania": "",
+  "dni_pracy": ["1", "2", "3", "4", "5"],
+  "od": "08:00",
+  "do": "17:00",
+  "krok_minut": 30,
+  "przerwa_minut": 0,
+  "najwczesniej_godzin": 24,
+  "najdalej_dni": 60,
+  "odwolanie_najpozniej_godzin": 12,
+  "swieta_wolne": true,
+  "calodniowe": "wszystkie",
+  "wygasanie_dni": 2,
+  "przypomnienie_dni": 1,
+  "autoodpowiedz": "Otrzymaliśmy Twoją wiadomość i odpowiemy najszybciej, jak to możliwe – zwykle w ciągu jednego dnia roboczego.\n\nW pilnych sprawach zadzwoń: +48 604 347 953.",
+  "mail_prosba": "Termin jest wstępnie zarezerwowany dla Ciebie. Potwierdzimy go osobnym mailem – zwykle w ciągu jednego dnia roboczego.",
+  "mail_potwierdzenie": "Prosimy o przyjazd kilka minut przed umówioną godziną. Jeśli coś się zmieni, zadzwoń: +48 604 347 953.",
+  "usuwanie_danych_miesiecy": 12
+}

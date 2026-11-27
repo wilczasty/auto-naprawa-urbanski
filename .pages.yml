@@ -1,0 +1,803 @@
+# Konfiguracja panelu Pages CMS (https://app.pagescms.org) – co i jak można edytować.
+# Każdy zapis w panelu = commit w repozytorium → GitHub Actions buduje i publikuje stronę (ok. 1–2 min).
+
+settings:
+  hide: true
+  commit:
+    templates:
+      create: "Panel: dodano {path}"
+      update: "Panel: zmieniono {path}"
+      delete: "Panel: usunięto {path}"
+      rename: "Panel: zmieniono nazwę {oldPath} → {newPath}"
+
+media:
+  - name: galeria
+    label: Galeria (folder = kategoria, np. „1 Naprawy”, „2 Terenówki 4x4”, „3 Pomoc drogowa”)
+    input: media/galeria
+    output: media/galeria
+    categories: [image]
+    rename: safe
+  - name: strona
+    label: Zdjęcia na stronę (baner, „O firmie”)
+    input: media/strona
+    output: media/strona
+    categories: [image]
+    rename: safe
+  - name: aktualnosci
+    label: Zdjęcia do aktualności
+    input: media/aktualnosci
+    output: media/aktualnosci
+    categories: [image]
+    rename: safe
+
+content:
+  - name: wydarzenia
+    label: Aktualności
+    type: collection
+    path: content/wydarzenia
+    format: json
+    filename:
+      template: "{year}-{month}-{day}-{primary}.json"
+      field: false
+    view:
+      fields: [tytul, data]
+      primary: tytul
+      sort: [data, tytul]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: tytul
+        label: Tytuł
+        type: string
+        required: true
+      - name: data
+        label: Aktualne do
+        description: Po tej dacie wpis sam znika ze strony.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: opis
+        label: Opis
+        description: Pusta linia = nowy akapit.
+        type: text
+      - name: miejsce
+        label: Gdzie (opcjonalnie)
+        type: string
+      - name: zdjecie
+        label: Zdjęcie
+        description: >-
+          Opcjonalne. Poziome 16:9, np. 1600 × 900 px, najważniejsze w środku kadru.
+          Grafikę z napisami lub na przezroczystym tle ustaw niżej na „Pokaż całe zdjęcie”.
+        type: image
+        options:
+          media: aktualnosci
+      - name: kadrowanie
+        label: Kadrowanie zdjęcia
+        type: select
+        default: srodek
+        options:
+          values:
+            - name: srodek
+              label: Wypełnij ramkę – środek (może przyciąć brzegi)
+            - name: gora
+              label: Wypełnij ramkę – zachowaj górę
+            - name: dol
+              label: Wypełnij ramkę – zachowaj dół
+            - name: cale
+              label: Pokaż całe zdjęcie (bez przycinania, z tłem)
+      - name: zapisy
+        label: Link „Więcej” (opcjonalnie)
+        description: Pełny adres zaczynający się od https:// (np. post na Facebooku). Puste = przycisk „Umów wizytę”.
+        type: string
+        pattern:
+          regex: "^(|https://\\S+)$"
+          message: "Link musi zaczynać się od https:// (albo zostaw puste)"
+
+  - name: opinie
+    label: Opinie z Google
+    type: file
+    path: content/opinie.json
+    format: json
+    fields:
+      - name: pokazuj
+        label: Pokazuj sekcję opinii
+        type: boolean
+      - name: naglowek
+        label: Nagłówek
+        type: string
+      - name: min_gwiazdek
+        label: Pokazuj opinie od … gwiazdek
+        description: Opinie z mniejszą liczbą gwiazdek zostają w panelu, ale nie pojawiają się na stronie.
+        type: select
+        default: "4"
+        options:
+          values: ["5", "4", "3", "2", "1"]
+      - name: ocena
+        label: Średnia ocena w Google (opcjonalnie)
+        description: "Np. 4,8 – przepisz z profilu w Mapach Google. Puste = bez średniej."
+        type: string
+      - name: liczba_opinii
+        label: Liczba opinii w Google (opcjonalnie)
+        type: string
+      - name: link_google
+        label: Link do opinii w Google
+        description: Pełny adres https://… do profilu warsztatu w Mapach Google.
+        type: string
+      - name: opinie
+        label: Opinie
+        description: Przepisz (albo skopiuj) opinie z Google. Na stronie przesuwają się w sliderze.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{gwiazdki}★ {autor}"
+        fields:
+          - name: autor
+            label: Autor (imię, jak w Google)
+            type: string
+          - name: gwiazdki
+            label: Gwiazdki
+            type: number
+            options:
+              min: 1
+              max: 5
+          - name: kiedy
+            label: Kiedy (opcjonalnie)
+            description: "Np. październik 2026"
+            type: string
+          - name: tekst
+            label: Treść
+            type: text
+          - name: przyklad
+            label: Przykładowa (nieprawdziwa) opinia
+            description: Zaznaczone = na karcie widać „przykład”. Usuń przykładowe, gdy dodasz prawdziwe.
+            type: boolean
+
+  - name: oferta
+    label: Usługi i rezerwowane wizyty
+    type: file
+    path: content/oferta.json
+    format: json
+    fields:
+      - name: podtytul
+        label: Podtytuł sekcji
+        type: string
+      - name: uslugi
+        label: Grupy usług (karty)
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{tytul}"
+        fields:
+          - name: ikona
+            label: Ikona
+            type: select
+            default: klucz
+            options:
+              values:
+                - name: klucz
+                  label: Klucz (mechanika)
+                - name: klima
+                  label: Śnieżynka (klimatyzacja)
+                - name: 4x4
+                  label: Terenówka (4x4)
+                - name: laweta
+                  label: Laweta (pomoc drogowa)
+          - name: tytul
+            label: Nazwa
+            type: string
+            required: true
+          - name: opis
+            label: Krótki opis
+            type: string
+          - name: punkty
+            label: Co robimy (punkty)
+            type: string
+            list: true
+      - name: pakiety
+        label: Usługi do rezerwacji online
+        description: >-
+          Kafelki nad kalendarzem rezerwacji. Czas wizyty blokuje termin w Kalendarzu Google. Kod (np. KLIMA) musi być
+          krótki – same litery/cyfry – i nie powinien się zmieniać, gdy są aktywne rezerwacje.
+        type: object
+        list:
+          min: 1
+          max: 8
+          collapsible:
+            collapsed: true
+            summary: "{id} – {nazwa}"
+        fields:
+          - name: id
+            label: Kod
+            type: string
+            required: true
+            pattern:
+              regex: "^[A-Za-z0-9]{1,8}$"
+              message: "Same litery i cyfry, maks. 8 znaków, np. KLIMA"
+          - name: nazwa
+            label: Nazwa
+            type: string
+          - name: opis
+            label: Krótki opis pod nazwą
+            type: string
+          - name: minut
+            label: Czas wizyty (minuty)
+            type: number
+            options:
+              min: 15
+              max: 600
+          - name: cena
+            label: Cena (opcjonalnie, tekstem)
+            description: "Np. od 150 zł. Puste = bez ceny."
+            type: string
+      - name: faq
+        label: Częste pytania
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{pytanie}"
+        fields:
+          - name: pytanie
+            label: Pytanie
+            type: string
+          - name: odpowiedz
+            label: Odpowiedź
+            description: "**tekst** = pogrubienie"
+            type: text
+
+  - name: o-firmie
+    label: O firmie
+    type: file
+    path: content/o-firmie.json
+    format: json
+    fields:
+      - name: naglowek
+        label: Nagłówek
+        type: string
+      - name: tekst
+        label: Tekst
+        description: "Pusta linia = nowy akapit, **tekst** = pogrubienie"
+        type: text
+      - name: zdjecie
+        label: Zdjęcie (opcjonalnie)
+        description: Pionowe 4:5, np. 1200 × 1500 px. Puste = okrągła „tabliczka” z rokiem założenia.
+        type: image
+        options:
+          media: strona
+      - name: podpis_zdjecia
+        label: Podpis na zdjęciu
+        type: string
+      - name: liczby
+        label: Liczby (np. rok założenia, 24/7)
+        type: object
+        list:
+          max: 4
+        fields:
+          - name: liczba
+            label: Liczba
+            type: string
+          - name: opis
+            label: Opis
+            type: string
+
+  - name: galeria
+    label: Galeria – podpisy i kolejność
+    type: file
+    path: content/galeria.json
+    format: json
+    fields:
+      - name: tytul
+        label: Nagłówek sekcji
+        type: string
+      - name: podtytul
+        label: Podtytuł sekcji
+        type: string
+      - name: zdjecia
+        label: Podpisy zdjęć
+        description: >-
+          Nie trzeba tu niczego dodawać – zdjęcie wgrane do folderu w „Galeria” samo pojawia się w galerii
+          (najnowsze na początku). Tu możesz dodać podpis (na komputerze widoczny po najechaniu myszą, na telefonie od razu)
+          albo przypiąć zdjęcie na górę. Po przeniesieniu zdjęcia do innego folderu wybierz je tu ponownie – podpis jest
+          przypięty do starego miejsca.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{podpis}"
+        fields:
+          - name: zdjecie
+            label: Zdjęcie
+            type: image
+            required: true
+            options:
+              media: galeria
+          - name: podpis
+            label: Podpis
+            type: string
+          - name: na_gore
+            label: Przypnij na początek galerii
+            type: boolean
+
+  - name: rezerwacje
+    label: Rezerwacje – godziny i zasady
+    type: file
+    path: content/rezerwacje.json
+    format: json
+    fields:
+      - name: przyjmuje_rezerwacje
+        label: Przyjmujemy rezerwacje online
+        description: Odznacz na urlop albo przy pełnym grafiku – zamiast kalendarza pojawi się prośba o kontakt (i komunikat poniżej).
+        type: boolean
+      - name: komunikat_wstrzymania
+        label: Komunikat, gdy rezerwacje są wstrzymane (opcjonalnie)
+        description: Np. „Do 15 stycznia warsztat jest zamknięty – zapraszamy od 16 stycznia.” Pusta linia = nowy akapit.
+        type: text
+      - name: dni_pracy
+        label: Dni, w które można rezerwować wizyty
+        type: select
+        options:
+          multiple: true
+          values:
+            - name: "1"
+              label: poniedziałek
+            - name: "2"
+              label: wtorek
+            - name: "3"
+              label: środa
+            - name: "4"
+              label: czwartek
+            - name: "5"
+              label: piątek
+            - name: "6"
+              label: sobota
+            - name: "7"
+              label: niedziela
+      - name: od
+        label: Najwcześniejsza godzina przyjazdu
+        type: select
+        options:
+          values:
+            - "06:00"
+            - "06:30"
+            - "07:00"
+            - "07:30"
+            - "08:00"
+            - "08:30"
+            - "09:00"
+            - "09:30"
+            - "10:00"
+            - "10:30"
+            - "11:00"
+            - "11:30"
+            - "12:00"
+            - "12:30"
+            - "13:00"
+            - "13:30"
+            - "14:00"
+            - "14:30"
+            - "15:00"
+            - "15:30"
+            - "16:00"
+            - "16:30"
+            - "17:00"
+            - "17:30"
+            - "18:00"
+            - "18:30"
+            - "19:00"
+            - "19:30"
+            - "20:00"
+            - "20:30"
+            - "21:00"
+            - "21:30"
+            - "22:00"
+            - "22:30"
+      - name: do
+        label: Godzina, do której wizyta musi się skończyć
+        type: select
+        options:
+          values:
+            - "06:00"
+            - "06:30"
+            - "07:00"
+            - "07:30"
+            - "08:00"
+            - "08:30"
+            - "09:00"
+            - "09:30"
+            - "10:00"
+            - "10:30"
+            - "11:00"
+            - "11:30"
+            - "12:00"
+            - "12:30"
+            - "13:00"
+            - "13:30"
+            - "14:00"
+            - "14:30"
+            - "15:00"
+            - "15:30"
+            - "16:00"
+            - "16:30"
+            - "17:00"
+            - "17:30"
+            - "18:00"
+            - "18:30"
+            - "19:00"
+            - "19:30"
+            - "20:00"
+            - "20:30"
+            - "21:00"
+            - "21:30"
+            - "22:00"
+            - "22:30"
+      - name: krok_minut
+        label: Co ile minut proponować godzinę rozpoczęcia
+        description: 30 = 9:00, 9:30, 10:00… ; 60 = tylko pełne godziny.
+        type: number
+        options:
+          min: 15
+          max: 120
+      - name: przerwa_minut
+        label: Przerwa przed i po każdym wydarzeniu w kalendarzu (minuty)
+        description: Czas wolny przed i po każdym wydarzeniu. Dotyczy wszystkich wydarzeń w Twoim Kalendarzu Google, nie tylko wizyt.
+        type: number
+        options:
+          min: 0
+          max: 240
+      - name: najwczesniej_godzin
+        label: Najwcześniej ile godzin przed wizytą można ją zarezerwować
+        description: 48 = terminy na dziś i jutro są niedostępne.
+        type: number
+        options:
+          min: 0
+          max: 720
+      - name: najdalej_dni
+        label: Na ile dni do przodu można rezerwować
+        type: number
+        options:
+          min: 7
+          max: 365
+      - name: odwolanie_najpozniej_godzin
+        label: Do ilu godzin przed wizytą klient może sam ją odwołać (link w mailu)
+        description: 0 = aż do początku wizyty. Później strona odwołania prosi o kontakt.
+        type: number
+        options:
+          min: 0
+          max: 720
+      - name: swieta_wolne
+        label: Bez rezerwacji w święta
+        description: Dni ustawowo wolne (Nowy Rok, Trzech Króli, Wielkanoc z poniedziałkiem, 1 i 3 maja, Zielone Świątki, Boże Ciało, 15 sierpnia, 1 i 11 listopada, Wigilia, 25–26 grudnia).
+        type: boolean
+      - name: calodniowe
+        label: Które wydarzenia całodniowe w Twoim kalendarzu blokują cały dzień
+        description: >-
+          Każde zwykłe wydarzenie (z godzinami) zawsze blokuje swój czas i przerwę. Wydarzenia całodniowe to często tylko
+          przypomnienia („Imieniny mamy”) – możesz sprawić, by dzień blokowały tylko te ze słowem urlop, wolne, zajęte lub niedostępna.
+        type: select
+        options:
+          values:
+            - name: wszystkie
+              label: wszystkie wydarzenia całodniowe
+            - name: urlop
+              label: tylko te ze słowem urlop / wolne / zajęte / niedostępna
+      - name: wygasanie_dni
+        label: Po ilu dniach nierozpatrzona prośba wygasa
+        description: >-
+          Prośba, której nie potwierdzisz ani nie odrzucisz, po tym czasie znika z kalendarza, a klient dostaje maila,
+          że termin został zwolniony. Codziennie rano dostajesz przypomnienie o prośbach czekających ponad dobę. 0 = nigdy nie wygasa.
+        type: number
+        options:
+          min: 0
+          max: 30
+      - name: przypomnienie_dni
+        label: Ile dni przed wizytą klient dostaje przypomnienie
+        description: Mail z przypomnieniem wychodzi rano (ok. 9:00) – tylko do potwierdzonych wizyt. 0 = bez przypomnień.
+        type: number
+        options:
+          min: 0
+          max: 14
+      - name: autoodpowiedz
+        label: Automatyczna odpowiedź na wiadomość z formularza kontaktowego
+        description: Klient dostaje ją od razu po wysłaniu formularza. Pusta linia = nowy akapit. Na górze „Dziękujemy za wiadomość!”, na dole podpis.
+        type: text
+      - name: mail_prosba
+        label: Mail do klienta po wysłaniu prośby o rezerwację
+        description: >-
+          Pod nazwą usługi i terminem. Np. kiedy potwierdzisz termin, co przygotować. Pusta linia = nowy akapit.
+        type: text
+      - name: mail_potwierdzenie
+        label: Mail do klienta po potwierdzeniu rezerwacji
+        description: Pod nazwą usługi i terminem (i Twoją ewentualną wiadomością). Np. prośba o przyjazd kilka minut wcześniej. Pusta linia = nowy akapit.
+        type: text
+      - name: usuwanie_danych_miesiecy
+        label: Po ilu miesiącach od wizyty usuwać dane klienta z kalendarza
+        description: >-
+          RODO: danych nie wolno trzymać bez końca. Po tym czasie z wydarzenia wizyty znikają imię, e-mail, telefon i uwagi
+          (zostaje „Wizyta zrealizowana”). Ten sam okres jest wpisany w polityce prywatności.
+        type: number
+        options:
+          min: 1
+          max: 60
+
+  - name: strona
+    label: Strona główna i kontakt
+    type: file
+    path: content/strona.json
+    format: json
+    fields:
+      - name: pokazuj_w_google
+        label: Strona gotowa – pokazuj ją w Google
+        description: >-
+          Dopóki odznaczone, Google nie dodaje strony do wyników wyszukiwania (strona działa normalnie, link można wysyłać).
+          Zaznacz, gdy treści są gotowe, a strona ma docelowy adres (domenę).
+        type: boolean
+      - name: tytul_strony
+        label: Tytuł strony w Google
+        description: >-
+          Niebieski nagłówek w wynikach wyszukiwania i nazwa karty w przeglądarce (ok. 60 znaków). Warto wpisać słowa,
+          których szukają klienci, np. „Mechanik Kolbudy – Auto-Naprawa Urbański, klimatyzacja, pomoc drogowa 24/7”.
+        type: string
+      - name: opis_google
+        label: Opis strony w Google
+        description: Krótki opis (ok. 150 znaków) widoczny w wynikach wyszukiwania i pod podglądem linku na Facebooku.
+        type: text
+      - name: podglad_zdjecie
+        label: Zdjęcie do podglądu linku (Facebook, Messenger, WhatsApp)
+        description: >-
+          Pokazuje się, gdy ktoś udostępni link do strony. Zostanie przycięte do poziomego kadru 1200×630
+          (ze środka) – najlepiej poziome zdjęcie. Puste = zdjęcie z banera albo logo. Facebook pamięta stary podgląd
+          nawet kilka dni – odświeżysz go na developers.facebook.com/tools/debug („Pobierz ponownie”).
+        type: image
+        options:
+          media: strona
+      - name: adres_strony
+        label: Adres strony
+        description: Pełny adres z ukośnikiem na końcu (np. https://twojadomena.pl/). Zmień po kupnie domeny – bez niego podgląd linku nie ma zdjęcia.
+        type: string
+      - name: hero
+        label: Baner na górze strony
+        type: object
+        fields:
+          - name: napis
+            label: Napis na żółtej plakietce
+            type: string
+          - name: tytul
+            label: Tytuł
+            type: string
+          - name: opis
+            label: Opis
+            type: text
+          - name: zdjecie
+            label: Zdjęcie w tle (opcjonalnie)
+            description: >-
+              Poziome, min. 2000 px szerokości. Zdjęcie jest przyciemnione pod napisami.
+              Puste = ciemne tło „asfalt” z jadącym autem.
+            type: image
+            options:
+              media: strona
+      - name: kontakt
+        label: Kontakt
+        type: object
+        fields:
+          - name: naglowek
+            label: Nagłówek
+            type: string
+          - name: wstep
+            label: Tekst
+            type: text
+          - name: telefon
+            label: Telefon główny
+            type: string
+          - name: telefon2
+            label: Drugi telefon (opcjonalnie)
+            type: string
+          - name: email
+            label: E-mail
+            type: string
+          - name: adres
+            label: Adres warsztatu
+            type: string
+          - name: obszar
+            label: Skąd przyjeżdżają klienci / dojazd
+            type: string
+          - name: mapa_wspolrzedne
+            label: Mapa – współrzędne
+            description: "Szerokość,długość z Map Google (prawy klik na pinezce), np. 54.2697056,18.4584147"
+            type: string
+          - name: mapa
+            label: Link „Wyznacz trasę”
+            type: string
+      - name: pomoc_drogowa
+        label: Pomoc drogowa (pasek na górze)
+        type: object
+        fields:
+          - name: telefon
+            label: Telefon
+            type: string
+          - name: opis
+            label: Opis
+            type: string
+      - name: godziny
+        label: Godziny otwarcia warsztatu
+        description: Dni, których nie ma na liście, strona pokaże jako „nieczynne”.
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{od}–{do}"
+        fields:
+          - name: dni
+            label: Dni
+            type: select
+            options:
+              multiple: true
+              values:
+                - { name: "1", label: poniedziałek }
+                - { name: "2", label: wtorek }
+                - { name: "3", label: środa }
+                - { name: "4", label: czwartek }
+                - { name: "5", label: piątek }
+                - { name: "6", label: sobota }
+                - { name: "7", label: niedziela }
+          - name: od
+            label: Od (GG:MM)
+            type: string
+            pattern:
+              regex: "^([01]\\d|2[0-3]):[0-5]\\d$"
+              message: "Np. 08:00"
+          - name: do
+            label: Do (GG:MM)
+            type: string
+            pattern:
+              regex: "^([01]\\d|2[0-3]):[0-5]\\d$"
+              message: "Np. 17:00"
+      - name: social
+        label: Media społecznościowe
+        type: object
+        fields:
+          - name: facebook
+            label: Facebook (link)
+            type: string
+          - name: instagram
+            label: Instagram (link)
+            type: string
+
+  - name: teksty
+    label: Teksty sekcji
+    type: file
+    path: content/teksty.json
+    format: json
+    fields:
+      - name: oferta_naglowek
+        label: Usługi – nagłówek
+        type: string
+      - name: wydarzenia_naglowek
+        label: Aktualności – nagłówek
+        type: string
+      - name: wydarzenia_podtytul
+        label: Aktualności – podtytuł
+        type: string
+      - name: rezerwacja_naglowek
+        label: Rezerwacja – nagłówek
+        type: string
+      - name: rezerwacja_podtytul
+        label: Rezerwacja – podtytuł
+        type: text
+      - name: rezerwacja_kroki
+        label: Rezerwacja – kroki (1, 2, 3)
+        type: string
+        list:
+          min: 3
+          max: 3
+      - name: rezerwacja_po_wyslaniu
+        label: Rezerwacja – komunikat na stronie po wysłaniu prośby
+        description: Pod spodem strona sama dopisze, na jaki adres poszło potwierdzenie.
+        type: text
+      - name: stopka_napis
+        label: Odręczny napis w stopce
+        type: string
+
+  - name: wyglad
+    label: Wygląd – fonty
+    type: file
+    path: content/wyglad.json
+    format: json
+    fields:
+      - name: naglowki
+        label: Font nagłówków
+        description: "Tytuły sekcji, przyciski, numery telefonów."
+        type: select
+        default: "Barlow Condensed"
+        options:
+          values: ["Barlow Condensed", "Oswald", "Saira Condensed", "Roboto Condensed", "Archivo Narrow", "Bebas Neue", "Anton", "Teko", "Big Shoulders Display", "Fjalla One"]
+      - name: naglowki_inny
+        label: Font nagłówków – inny font z Google Fonts (opcjonalnie)
+        description: Dokładna nazwa z fonts.google.com. Musi mieć polskie znaki – inaczej zostaje Barlow Condensed (ostrzeżenie w zakładce Actions).
+        type: string
+      - name: tekst
+        label: Font tekstu
+        type: select
+        default: "Barlow"
+        options:
+          values: ["Barlow", "Inter", "Roboto", "Source Sans 3", "Work Sans", "IBM Plex Sans", "Archivo", "Rubik", "Karla", "Saira"]
+      - name: tekst_inny
+        label: Font tekstu – inny font z Google Fonts (opcjonalnie)
+        type: string
+      - name: odreczny
+        label: Font „odręczny” (napis w stopce, ładowanie kalendarza)
+        type: select
+        default: "Caveat Brush"
+        options:
+          values: ["Caveat Brush", "Caveat", "Kalam", "Patrick Hand", "Sedgwick Ave", "Shadows Into Light Two", "Covered By Your Grace", "Gloria Hallelujah", "Mynerve"]
+      - name: odreczny_inny
+        label: Font odręczny – inny font z Google Fonts (opcjonalnie)
+        type: string
+
+  - name: firma
+    label: Dane firmy (polityka prywatności)
+    type: file
+    path: content/firma.json
+    format: json
+    fields:
+      - name: imie_nazwisko
+        label: Imię i nazwisko
+        type: string
+      - name: nazwa_dzialalnosci
+        label: Nazwa działalności (jeśli jest)
+        type: string
+      - name: adres
+        label: Adres do korespondencji
+        description: Wymagany w polityce prywatności (może być adres działalności).
+        type: string
+      - name: nip
+        label: NIP (jeśli jest)
+        type: string
+      - name: email
+        label: E-mail w sprawach danych osobowych
+        description: Puste = e-mail z „Strona główna i kontakt”.
+        type: string
+
+  - name: swieta
+    label: Święta – śnieg i Mikołaj
+    type: file
+    path: content/swieta.json
+    format: json
+    fields:
+      - name: tryb
+        label: Kiedy włączyć
+        type: select
+        default: auto
+        options:
+          values:
+            - name: auto
+              label: Automatycznie w wybranym okresie
+            - name: zawsze
+              label: Zawsze (do sprawdzenia, jak wygląda)
+            - name: wylaczone
+              label: Wyłączone
+      - name: od
+        label: Od (dzień.miesiąc)
+        description: Np. 1.12 – strona sama sprawdza datę, nie trzeba nic zapisywać w grudniu.
+        type: string
+        pattern:
+          regex: "^([1-9]|[12]\\d|3[01])\\.(0?[1-9]|1[0-2])$"
+          message: "Wpisz dzień i miesiąc z kropką, np. 1.12"
+      - name: do
+        label: Do (dzień.miesiąc, włącznie)
+        description: Np. 6.01 – okres może przechodzić przez Nowy Rok.
+        type: string
+        pattern:
+          regex: "^([1-9]|[12]\\d|3[01])\\.(0?[1-9]|1[0-2])$"
+          message: "Wpisz dzień i miesiąc z kropką, np. 6.01"
+      - name: snieg
+        label: Padający śnieg na zdjęciu powitalnym
+        type: boolean
+        default: true
+      - name: mikolaj
+        label: Przelot Mikołaja na saniach (raz na wizytę)
+        type: boolean
+        default: true
