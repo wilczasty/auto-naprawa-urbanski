@@ -32,6 +32,15 @@ jobs:
       - run: npm ci
       # ostrzeżenia (np. pominięte uszkodzone zdjęcie) widać w podsumowaniu przebiegu w zakładce „Actions”
       - run: npm run build
+      # podgląd alternatywnej wersji wyglądu (gałąź wersja-b) pod adresem …/wersja-b/ – gdy gałęzi nie ma, krok nic nie robi.
+      # Pages publikuje tylko z main, więc po zmianach w wersja-b: Actions → „Publikacja strony” → Run workflow.
+      - name: Wersja B (podgląd)
+        run: |
+          if git rev-parse --verify -q origin/wersja-b >/dev/null; then
+            git worktree add ../wersja-b origin/wersja-b
+            cd ../wersja-b && npm ci && npm run build
+            cp -r _site "$GITHUB_WORKSPACE/_site/wersja-b"
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

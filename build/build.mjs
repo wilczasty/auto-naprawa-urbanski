@@ -468,6 +468,28 @@ const listaOpinii = (opinie.opinie || [])
   .filter(o => o.tekst && o.gwiazdki >= minGw)
   .map(o => ({ ...o, inicjal: o.autor.charAt(0).toLocaleUpperCase("pl") }));
 if (opinie.pokazuj !== false && (opinie.opinie || []).length && !listaOpinii.length) warn(`opinie: żadna opinia nie ma co najmniej ${minGw} gwiazdek – sekcja opinii ukryta`);
+/* ---------- kafelki usług (content/oferta.json → zabiegi) ---------- */
+const IKONY_ZABIEGOW = ["klucz", "klima", "4x4", "laweta", "diag", "olej", "rozrzad", "sprzeglo", "amortyzator", "hamulec",
+  "geometria", "elektryka", "orzech", "szczelnosc", "ozon", "wyciagarka", "lift", "swiatlo", "moto"];
+const grupy = (oferta.uslugi || []).filter(u => u.tytul);
+const pakietyId = new Set((oferta.pakiety || []).map(p => p.id));
+const zabiegi = (oferta.zabiegi || []).filter(z => String(z.tytul || "").trim()).map((z, i) => {
+  const grupa = grupy.find(g => g.ikona === z.kategoria) || grupy[0] || {};
+  if (z.pakiet && !pakietyId.has(z.pakiet)) warn(`usługa „${z.tytul}”: nie ma pakietu rezerwacji „${z.pakiet}” – przycisk poprowadzi do kontaktu`);
+  return {
+    ...z, nr: String(i + 1).padStart(2, "0"),
+    id: `usluga-${slug(z.tytul)}-${i + 1}`,
+    kategoria: grupa.ikona || "klucz",
+    kategoria_nazwa: grupa.filtr || grupa.tytul || "",
+    ikona: IKONY_ZABIEGOW.includes(z.ikona) ? z.ikona : (grupa.ikona || "klucz"),
+    opis_html: paragraphs(z.opis),
+    pakiet: pakietyId.has(z.pakiet) ? z.pakiet : "",
+    pomoc: (grupa.ikona === "laweta"),
+  };
+});
+const kategorieZabiegow = grupy.filter(g => zabiegi.some(z => z.kategoria === g.ikona))
+  .map(g => ({ kat: g.ikona, nazwa: g.filtr || g.tytul, opis: g.opis || "", ile: zabiegi.filter(z => z.kategoria === g.ikona).length }));
+
 const ocenaNum = Number(String(opinie.ocena || "").replace(",", "."));
 const tytulHero = String(strona.hero?.tytul || "").trim();
 const view = {
@@ -496,6 +518,9 @@ const view = {
     ...oferta,
     uslugi: (oferta.uslugi || []).filter(u => u.tytul).map(u => ({ ...u, ikona: ["klucz", "klima", "4x4", "laweta"].includes(u.ikona) ? u.ikona : "klucz", punkty: (u.punkty || []).filter(Boolean) })),
     faq: (oferta.faq || []).map(f => ({ ...f, odpowiedz_html: inline(f.odpowiedz) })),
+    // kafelki usług z okienkiem „na czym to polega” (wersja B); kategoria = ikona jednej z grup usług
+    zabiegi: zabiegi,
+    kategorie: kategorieZabiegow,
   },
   opinie: {
     ...opinie,

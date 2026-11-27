@@ -3,7 +3,12 @@
   const $ = (s, el = document) => el.querySelector(s);
   const { esc, https, MIES_D, MIES_KR, DNI } = window.EK;   // js/wspolne.js
   // każda część strony osobno – błąd w jednej (np. w wydarzeniach) nie wyłącza pozostałych
-  const czesc = (nazwa, fn) => { try { fn(); } catch (e) { console.error(`[${nazwa}]`, e); } };
+  const czesc = (nazwa, fn) => {
+    try { fn(); } catch (e) {
+      console.error(`[${nazwa}]`, e);
+      if (nazwa === "widoki") document.documentElement.classList.replace("js", "no-js");   // ekrany jeden pod drugim
+    }
+  };
   // zdjęcie: wersja WebP (mniejsza), a gdyby przeglądarka jej nie wyświetliła – JPG
   const ustawZdjecie = (img, webp, jpg) => {
     img.onerror = null;
@@ -60,23 +65,92 @@
     });
   });
 
-  /* ---------- nawigacja ---------- */
-  czesc("nawigacja", () => {
-    const nav = $("#nav");
-    const toggle = $(".nav__toggle");
-    const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 60);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    const setOpen = open => {
-      nav.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", open);
-      document.body.style.overflow = open ? "hidden" : "";
+  /* ---------- ekrany (wersja B): każdy section[data-view] to osobny ekran, adres #id wybiera ekran ----------
+     Działa „wstecz” w przeglądarce i linki do elementów w środku ekranu (np. #opinie → ekran Warsztat).
+     Przejście: View Transitions API (gdy jest), kierunek animacji wg kolejności ekranów. */
+  czesc("widoki", () => {
+    const views = [...document.querySelectorAll("[data-view]")];
+    if (!views.length) return;
+    const ids = views.map(v => v.id);
+    const linki = [...document.querySelectorAll("[data-nav]")];
+    const bezRuchu = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!document.startViewTransition) document.documentElement.classList.add("bez-vt");
+    let obecny = null;
+    const cel = hash => {
+      let id = String(hash || "").replace(/^#/, "");
+      try { id = decodeURIComponent(id); } catch {}
+      if (!id) return { v: views[0] };
+      const el = document.getElementById(id);
+      if (!el) return { v: views[0] };
+      const v = el.closest("[data-view]");
+      return v ? { v, el: el === v ? null : el } : null;    // np. #tresc (link „przejdź do treści”) – bez zmiany ekranu
     };
-    toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
-    $("#menu").addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
+    const pokaz = ({ v, el }, { anim = true, fokus = true } = {}) => {
+      if (v === obecny) { if (el) el.scrollIntoView({ behavior: bezRuchu.matches ? "auto" : "smooth" }); return; }
+      const poprz = obecny;
+      obecny = v;
+      document.documentElement.dataset.kierunek = poprz && ids.indexOf(v.id) < ids.indexOf(poprz.id) ? "wstecz" : "dalej";
+      const zmien = () => {
+        views.forEach(x => x.classList.toggle("is-active", x === v));
+        linki.forEach(a => (a.dataset.nav === v.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+        if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+        if (fokus) {   // czytnik ekranu i klawiatura zaczynają od nagłówka nowego ekranu
+          const h = (el || v).querySelector("h1, h2");
+          if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+        }
+        window.dispatchEvent(new Event("resize"));            // np. kropki slidera liczą się od nowa
+        document.dispatchEvent(new CustomEvent("widok", { detail: v.id }));
+      };
+      if (anim && poprz && document.startViewTransition && !bezRuchu.matches) document.startViewTransition(zmien);
+      else zmien();
+    };
+    window.addEventListener("hashchange", () => { const c = cel(location.hash); if (c) pokaz(c); });
+    pokaz(cel(location.hash) || { v: views[0] }, { anim: false, fokus: false });
+    // kliknięcie aktywnej pozycji menu – powrót na górę ekranu
+    linki.forEach(a => a.addEventListener("click", e => {
+      if (obecny && a.dataset.nav === obecny.id && location.hash === "#" + obecny.id) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    }));
+  });
+
+  /* ---------- usługi: filtry grup i okienka „na czym to polega” (<dialog>) ---------- */
+  czesc("uslugi", () => {
+    const tiles = [...document.querySelectorAll("[data-tiles] .tile")];
+    const chips = $("[data-chips]");
+    const numeruj = () => tiles.filter(t => !t.hidden).forEach((t, i) => {
+      t.style.setProperty("--i", Math.min(i, 12));
+      t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";   // animacja od nowa
     });
+    chips?.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      tiles.forEach(t => (t.hidden = b.dataset.kat !== "all" && t.dataset.kat !== b.dataset.kat));
+      numeruj();
+    });
+    numeruj();
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-pop]");
+      if (btn) {
+        const d = document.getElementById(btn.dataset.pop);
+        if (d && d.showModal) { d.showModal(); d.querySelector(".pop__body")?.scrollTo(0, 0); }
+        return;
+      }
+      const d = e.target.closest("dialog.pop");
+      if (!d) return;
+      // zamknięcie: przycisk ×, kliknięcie w tło (poza okienkiem) albo przejście dalej (link w okienku)
+      if (e.target === d || e.target.closest("[data-zamknij]")) { d.close(); return; }
+      const link = e.target.closest("a");
+      if (link) {
+        if (link.dataset.pakiet) wybierzPakiet(link.dataset.pakiet);
+        d.close();
+      }
+    });
+    // „Umów wizytę” w okienku usługi → kalendarz od razu z tą usługą
+    const wybierzPakiet = id => {
+      window.REZ_PAKIET = id;                                     // gdy kalendarz jeszcze się nie uruchomił (js/rezerwacje.js)
+      const b = document.querySelector(`#booking [data-pak="${CSS.escape(id)}"]`);
+      if (b && !b.classList.contains("is-active")) b.click();     // gdy już działa
+    };
   });
 
   /* ---------- animacje przy przewijaniu ---------- */
@@ -248,7 +322,7 @@
         ? `<a class="btn btn--small" href="${esc(link)}" target="_blank" rel="noopener">Więcej</a>`
         : `<a class="btn btn--small" href="#rezerwacja">Umów wizytę</a>`;
       lista.insertAdjacentHTML("beforeend", `
-        <article class="event reveal">
+        <article class="event">
           ${e.zdjecie ? `<div class="event__img event__img--${KADR[e.kadrowanie] ? e.kadrowanie : "srodek"}"><picture>${e.zdjecieW ? `<source type="image/webp" srcset="${esc(e.zdjecieW)}">` : ""}<img src="${esc(e.zdjecie)}" alt="" loading="lazy"></picture></div>` : ""}
           <div class="event__body">
             <p class="event__date">aktualne do ${dzien}</p>
@@ -327,11 +401,14 @@
       if (tr.dataset.dni.split(",").map(Number).includes(dzien)) tr.classList.add("is-today");
     });
     const dzis = g.find(x => x.dni.includes(dzien));
-    const el = $("[data-otwarte]");
-    if (!el) return;
+    const dzisEl = $("[data-dzis]");
+    if (dzisEl) dzisEl.textContent = dzis ? `Dziś ${dzis.od}–${dzis.do}` : "Dziś nieczynne";
+    const els = document.querySelectorAll("[data-otwarte]");
+    if (!els.length) return;
+    let html, otwarte = false;
     if (dzis && hm >= dzis.od && hm < dzis.do) {
-      el.innerHTML = `Warsztat <b>otwarty</b> – dziś do ${esc(dzis.do)}`;
-      el.classList.add("is-open");
+      html = `Warsztat <b>otwarty</b> – dziś do ${esc(dzis.do)}`;
+      otwarte = true;
     } else {
       // najbliższe otwarcie (dziś później albo w kolejnych dniach)
       let tekst = "";
@@ -341,9 +418,9 @@
         if (!x || (i === 0 && hm >= x.od)) continue;
         tekst = i === 0 ? `dziś od ${x.od}` : i === 1 ? `jutro od ${x.od}` : `${DNI[d % 7]} od ${x.od}`;
       }
-      el.innerHTML = `Warsztat teraz zamknięty${tekst ? ` – zapraszamy ${esc(tekst)}` : ""}. <b>Pomoc drogowa działa całą dobę.</b>`;
+      html = `Warsztat teraz zamknięty${tekst ? ` – zapraszamy ${esc(tekst)}` : ""}. <b>Pomoc drogowa działa całą dobę.</b>`;
     }
-    el.hidden = false;
+    els.forEach(el => { el.innerHTML = html; el.classList.toggle("is-open", otwarte); el.hidden = false; });
   });
 
   /* ---------- mapa Google: dopiero po kliknięciu (bez połączeń z Google przy wejściu na stronę) ---------- */

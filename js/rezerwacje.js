@@ -37,7 +37,7 @@ window.initRezerwacje = function (root, cfg) {
   const najdalej = new Date(dzis.getTime() + (cfg.najdalejDni || 120) * 864e5);   // z panelu (Rezerwacje – godziny i zasady)
   const ostatniMies = new Date(najdalej.getFullYear(), najdalej.getMonth(), 1);
   const st = {
-    pak: pakiety[0],
+    pak: pakiety.find(p => p.id === window.REZ_PAKIET) || pakiety[0],   // wersja B: usługa wybrana w okienku na ekranie „Usługi”
     mies: new Date(pierwszyMies),
     dzien: null, godz: null, widok: "godziny",
   };

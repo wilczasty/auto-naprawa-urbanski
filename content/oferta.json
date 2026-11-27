@@ -13,7 +13,8 @@
         "naprawy układu hamulcowego",
         "kontrola i regulacja geometrii i zbieżności kół",
         "naprawy elektryczne"
-      ]
+      ],
+      "filtr": "Mechanika"
     },
     {
       "ikona": "klima",
@@ -23,7 +24,8 @@
         "serwis i naprawa klimatyzacji samochodowej (czynnik R134a)",
         "gazowa kontrola szczelności",
         "odgrzybianie (ozonowanie)"
-      ]
+      ],
+      "filtr": "Klimatyzacja"
     },
     {
       "ikona": "4x4",
@@ -33,7 +35,8 @@
         "montaż wyciągarek",
         "lift zawieszenia 4x4",
         "dodatkowe oświetlenie i inne doposażenie"
-      ]
+      ],
+      "filtr": "Off-road 4x4"
     },
     {
       "ikona": "laweta",
@@ -43,19 +46,211 @@
         "holowanie samochodów osobowych",
         "holowanie motocykli",
         "czynne całą dobę, 7 dni w tygodniu"
-      ]
+      ],
+      "filtr": "Pomoc drogowa"
     }
   ],
   "pakiety": [
-    { "id": "DIAG", "nazwa": "Diagnostyka komputerowa", "minut": 60, "cena": "", "opis": "odczyt i analiza błędów" },
-    { "id": "KLIMA", "nazwa": "Serwis klimatyzacji", "minut": 60, "cena": "", "opis": "przegląd, nabicie, ozonowanie" },
-    { "id": "OLEJ", "nazwa": "Wymiana oleju i filtrów", "minut": 60, "cena": "", "opis": "olej, filtry, przegląd podstawowy" },
-    { "id": "NAPRAWA", "nazwa": "Naprawa / oględziny", "minut": 60, "cena": "", "opis": "opisz usterkę – wycenimy po oględzinach" }
+    {
+      "id": "DIAG",
+      "nazwa": "Diagnostyka komputerowa",
+      "minut": 60,
+      "cena": "",
+      "opis": "odczyt i analiza błędów"
+    },
+    {
+      "id": "KLIMA",
+      "nazwa": "Serwis klimatyzacji",
+      "minut": 60,
+      "cena": "",
+      "opis": "przegląd, nabicie, ozonowanie"
+    },
+    {
+      "id": "OLEJ",
+      "nazwa": "Wymiana oleju i filtrów",
+      "minut": 60,
+      "cena": "",
+      "opis": "olej, filtry, przegląd podstawowy"
+    },
+    {
+      "id": "NAPRAWA",
+      "nazwa": "Naprawa / oględziny",
+      "minut": 60,
+      "cena": "",
+      "opis": "opisz usterkę – wycenimy po oględzinach"
+    }
   ],
   "faq": [
-    { "pytanie": "Czy muszę umawiać się przez stronę?", "odpowiedz": "Nie – rezerwacja online to wygoda, ale zawsze możesz po prostu zadzwonić: **+48 604 347 953** albo **(58) 682 68 94**." },
-    { "pytanie": "Jakie samochody naprawiacie?", "odpowiedz": "Osobowe, dostawcze i terenowe. Holujemy samochody osobowe i motocykle." },
-    { "pytanie": "Czy pomoc drogowa działa w nocy i w weekendy?", "odpowiedz": "Tak, pomoc drogowa jest czynna całą dobę, 7 dni w tygodniu. Dzwoń: **+48 604 347 953**." },
-    { "pytanie": "Ile kosztuje naprawa?", "odpowiedz": "To zależy od usterki. Najpierw diagnozujemy, potem podajemy wycenę – bez niespodzianek na rachunku." }
+    {
+      "pytanie": "Czy muszę umawiać się przez stronę?",
+      "odpowiedz": "Nie – rezerwacja online to wygoda, ale zawsze możesz po prostu zadzwonić: **+48 604 347 953** albo **(58) 682 68 94**."
+    },
+    {
+      "pytanie": "Jakie samochody naprawiacie?",
+      "odpowiedz": "Osobowe, dostawcze i terenowe. Holujemy samochody osobowe i motocykle."
+    },
+    {
+      "pytanie": "Czy pomoc drogowa działa w nocy i w weekendy?",
+      "odpowiedz": "Tak, pomoc drogowa jest czynna całą dobę, 7 dni w tygodniu. Dzwoń: **+48 604 347 953**."
+    },
+    {
+      "pytanie": "Ile kosztuje naprawa?",
+      "odpowiedz": "To zależy od usterki. Najpierw diagnozujemy, potem podajemy wycenę – bez niespodzianek na rachunku."
+    }
+  ],
+  "zabiegi": [
+    {
+      "kategoria": "klucz",
+      "ikona": "diag",
+      "tytul": "Diagnostyka komputerowa",
+      "krotko": "Odczyt błędów i parametrów pracy silnika testerem CDiF 3.",
+      "opis": "Podłączamy tester do gniazda diagnostycznego i odczytujemy zapisane błędy oraz parametry pracy silnika na żywo. Dzięki temu nie zgadujemy – wiemy, który czujnik czy podzespół szwankuje, zanim cokolwiek rozkręcimy.\n\nPo diagnozie mówimy, co trzeba naprawić i ile to będzie kosztować.",
+      "czas": "ok. 1 h",
+      "pakiet": "DIAG"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "olej",
+      "tytul": "Wymiana oleju i filtrów",
+      "krotko": "Olej dobrany do silnika, nowe filtry i szybki przegląd przy okazji.",
+      "opis": "Spuszczamy stary olej, wymieniamy filtr oleju, a w razie potrzeby także filtr powietrza, kabinowy i paliwa. Olej dobieramy według normy producenta silnika, a nie „jakikolwiek 5W-30”.\n\nPrzy okazji zaglądamy pod auto: wycieki, klocki, opony, poziomy płynów.",
+      "czas": "ok. 1 h",
+      "pakiet": "OLEJ"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "rozrzad",
+      "tytul": "Rozrząd",
+      "krotko": "Pasek albo łańcuch wymieniony, zanim zerwie się w trasie.",
+      "opis": "Zerwany pasek rozrządu to często kosztowny remont silnika. Wymieniamy pasek albo łańcuch razem z rolkami i napinaczem, a gdy trzeba – także pompę wody. W terminie zalecanym przez producenta, a nie „jak się zepsuje”.\n\nNie wiesz, kiedy była ostatnia wymiana? Sprawdzimy i doradzimy.",
+      "czas": "od kilku godzin do 1 dnia",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "sprzeglo",
+      "tytul": "Sprzęgło",
+      "krotko": "Ślizga się, szarpie albo trudno wrzucić bieg? Wymienimy.",
+      "opis": "Wymieniamy tarczę, docisk i łożysko oporowe, a gdy trzeba – także koło dwumasowe.\n\nObjawy zużycia: ślizganie przy przyspieszaniu, szarpanie przy ruszaniu, sprzęgło „łapiące” bardzo wysoko i zgrzyty przy zmianie biegów.",
+      "czas": "zwykle 1 dzień",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "amortyzator",
+      "tytul": "Zawieszenie",
+      "krotko": "Amortyzatory, sprężyny, resory, wahacze – auto znów trzyma się drogi.",
+      "opis": "Stuki na nierównościach, auto „pływa” w zakrętach albo nierówno zużywa opony? Sprawdzamy całe zawieszenie i wymieniamy zużyte elementy: amortyzatory, sprężyny, resory, tuleje, sworznie i łączniki stabilizatora.",
+      "czas": "od 2 h",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "hamulec",
+      "tytul": "Hamulce",
+      "krotko": "Klocki, tarcze, przewody i płyn – żeby zawsze zatrzymać się na czas.",
+      "opis": "Wymieniamy klocki i tarcze, szczęki i bębny, przewody hamulcowe oraz płyn hamulcowy, który z czasem chłonie wodę i traci skuteczność.\n\nPiszczy, ściąga na bok albo pedał jest „miękki”? Nie czekaj z wizytą.",
+      "czas": "ok. 1–2 h",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "geometria",
+      "tytul": "Geometria kół",
+      "krotko": "Auto jedzie prosto, a opony zużywają się równo.",
+      "opis": "Ustawiamy kąty kół (zbieżność) według danych producenta. Warto to zrobić po wymianie elementów zawieszenia, po uderzeniu w krawężnik albo gdy kierownica stoi krzywo, a auto ściąga na bok.",
+      "czas": "ok. 1 h",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "elektryka",
+      "tytul": "Elektryka samochodowa",
+      "krotko": "Rozruch, ładowanie, oświetlenie i usterki, których nie widać gołym okiem.",
+      "opis": "Szukamy i usuwamy usterki instalacji elektrycznej: problemy z rozruchem i ładowaniem, akumulator rozładowujący się na postoju, niedziałające oświetlenie, szyby czy centralny zamek.",
+      "czas": "zależnie od usterki",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
+      "ikona": "orzech",
+      "tytul": "Orzeszkowanie",
+      "krotko": "Czyszczenie zaworów dolotowych z nagaru skorupkami orzecha.",
+      "opis": "W silnikach z wtryskiem bezpośrednim paliwo nie omywa zaworów dolotowych, więc z czasem obrastają twardym nagarem. Silnik traci moc, nierówno pracuje na zimno i więcej pali.\n\nPo zdjęciu kolektora dolotowego wdmuchujemy do kanałów drobno mielone skorupki orzecha włoskiego. Są twardsze od nagaru, ale miększe od metalu – zdzierają osad, nie uszkadzając zaworów. Na koniec dokładnie odkurzamy kanały, a silnik odzyskuje dawną kulturę pracy.",
+      "czas": "zwykle 1 dzień",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klima",
+      "ikona": "klima",
+      "tytul": "Serwis klimatyzacji",
+      "krotko": "Odzysk i nabicie czynnika, olej, kontrola ciśnień i temperatury nawiewu.",
+      "opis": "Odsysamy stary czynnik, robimy próbę próżniową, uzupełniamy olej i nabijamy dokładnie tyle czynnika, ile przewidział producent. Na koniec mierzymy temperaturę nawiewu.\n\nKlimatyzację warto serwisować co roku – z sezonu na sezon ubywa czynnika, a sprężarka pracuje wtedy ciężej.",
+      "czas": "ok. 1 h",
+      "pakiet": "KLIMA"
+    },
+    {
+      "kategoria": "klima",
+      "ikona": "szczelnosc",
+      "tytul": "Kontrola szczelności",
+      "krotko": "Gazowa próba szczelności – znajdziemy, którędy ucieka czynnik.",
+      "opis": "Gdy klimatyzacja szybko przestaje chłodzić, gdzieś jest nieszczelność. Napełniamy układ gazem kontrolnym i czułym detektorem szukamy miejsca wycieku – na przewodach, złączkach, skraplaczu czy sprężarce.\n\nNaprawiamy przyczynę, a nie tylko dobijamy czynnik.",
+      "czas": "ok. 1 h",
+      "pakiet": "KLIMA"
+    },
+    {
+      "kategoria": "klima",
+      "ikona": "ozon",
+      "tytul": "Ozonowanie",
+      "krotko": "Odgrzybianie wnętrza i nawiewów – koniec ze stęchlizną.",
+      "opis": "Ozon z generatora dociera do kanałów wentylacji i zakamarków kabiny, niszcząc grzyby, bakterie i nieprzyjemne zapachy. Po zabiegu wnętrze wietrzymy, więc od razu możesz wsiadać.\n\nNajlepiej połączyć z serwisem klimatyzacji i wymianą filtra kabinowego.",
+      "czas": "ok. 30–60 min",
+      "pakiet": "KLIMA"
+    },
+    {
+      "kategoria": "4x4",
+      "ikona": "wyciagarka",
+      "tytul": "Montaż wyciągarki",
+      "krotko": "Wyciągarka na płycie albo w zderzaku – z pełnym podłączeniem.",
+      "opis": "Dobieramy wyciągarkę do masy auta, montujemy płytę albo zderzak, podłączamy zasilanie z zabezpieczeniem i sterowanie. Na koniec test pod obciążeniem – żeby w błocie nie było niespodzianek.",
+      "czas": "zwykle 1 dzień",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "4x4",
+      "ikona": "lift",
+      "tytul": "Lift zawieszenia",
+      "krotko": "Podniesienie terenówki pod większe koła i trudniejszy teren.",
+      "opis": "Montujemy zestawy liftu: dłuższe sprężyny i amortyzatory, podkładki, przedłużone przewody hamulcowe. Po lifcie ustawiamy geometrię, żeby auto dalej dobrze jeździło po asfalcie.\n\nPodpowiemy, jaki lift ma sens przy Twoim aucie i stylu jazdy.",
+      "czas": "1–2 dni",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "4x4",
+      "ikona": "swiatlo",
+      "tytul": "Oświetlenie i doposażenie",
+      "krotko": "Dodatkowe lampy, osłony podwozia, snorkel i inne dodatki.",
+      "opis": "Montujemy dodatkowe oświetlenie – lampy dalekosiężne, robocze, belki LED – z porządnym okablowaniem i przekaźnikami. Do tego osłony podwozia, snorkel i inne doposażenie.\n\nWszystko tak, żeby wytrzymało błoto, wodę i wertepy.",
+      "czas": "zależnie od zakresu",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "laweta",
+      "ikona": "laweta",
+      "tytul": "Holowanie samochodów",
+      "krotko": "Awaria albo stłuczka – przyjedziemy lawetą o każdej porze.",
+      "opis": "Holujemy samochody osobowe – z trasy, z parkingu, spod domu. Całą dobę, 7 dni w tygodniu. Auto możemy od razu przywieźć do naszego warsztatu albo tam, gdzie wskażesz.\n\nZadzwoń i powiedz, gdzie jesteś i co się stało.",
+      "czas": "24/7",
+      "pakiet": ""
+    },
+    {
+      "kategoria": "laweta",
+      "ikona": "moto",
+      "tytul": "Holowanie motocykli",
+      "krotko": "Bezpieczny transport motocykla na lawecie.",
+      "opis": "Przewozimy motocykle na lawecie z porządnym mocowaniem – po awarii, po wypadku albo po prostu do serwisu czy na nowe miejsce.",
+      "czas": "24/7",
+      "pakiet": ""
+    }
   ]
 }

@@ -1,16 +1,18 @@
 <!doctype html>
-<!-- SZABLON: pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/. Gotowa strona powstaje w _site/. -->
+<!-- SZABLON (wersja B – „offroad”): pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/.
+     Strona działa jak aplikacja: każdy <section data-view> to osobny ekran, przełączany menu (js/main.js → „widoki”).
+     Bez JavaScriptu ekrany po prostu stoją jeden pod drugim. -->
 <html lang="pl" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- klasa „js” włącza animacje pojawiania się; bez JavaScriptu treść jest od razu widoczna -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>document.documentElement.className = "js";</script>
   {{^strona.pokazuj_w_google}}<!-- „Strona gotowa – pokazuj ją w Google” odznaczone w panelu -->
   <meta name="robots" content="noindex">
   {{/strona.pokazuj_w_google}}<title>{{strona.tytul_strony}}</title>
   <meta name="description" content="{{strona.opis_google}}">
-  <meta name="theme-color" content="#16181b">
+  <meta name="theme-color" content="#0d0d0e">
+  <meta name="color-scheme" content="dark">
   {{#strona.adres?}}<link rel="canonical" href="{{strona.adres}}">
   <meta property="og:url" content="{{strona.adres}}">
   <meta property="og:image" content="{{strona.adres}}media/_podglad.jpg?v={{podglad_v}}">
@@ -27,146 +29,203 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script type="application/ld+json">{{{jsonld}}}</script>
   <link rel="stylesheet" href="css/style.css">
-  <!-- fonty z panelu („Wygląd – fonty”), hostowane na stronie – generuje build/fonty.mjs -->
   <link rel="stylesheet" href="css/fonty.css">
 </head>
 <body>
 <a class="skip-link" href="#tresc">Przejdź do treści</a>
 
-<!-- ============ PASEK POMOCY DROGOWEJ ============ -->
-<div class="sos">
-  <span class="sos__dot" aria-hidden="true"></span>
-  <span class="sos__txt"><b>Pomoc drogowa 24/7</b><span class="sos__more"> · holowanie aut i motocykli</span></span>
-  <a class="sos__tel" href="tel:{{strona.pomoc_drogowa.tel_link}}">{{strona.pomoc_drogowa.telefon}}</a>
-</div>
-
-<!-- ============ NAWIGACJA ============ -->
-<header class="nav" id="nav">
-  <a href="#start" class="nav__logo" aria-label="Auto-Naprawa Aleksander Urbański – na górę strony">
-    <svg class="nav__icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#ik-klucz"/></svg>
-    <span class="nav__name">Auto-Naprawa<small>Aleksander Urbański</small></span>
+<!-- ============ PANEL BOCZNY (komputer) / GÓRNY PASEK + DOLNE MENU (telefon) ============ -->
+<header class="rail" id="nav">
+  <a href="#start" class="rail__logo" aria-label="Auto-Naprawa Aleksander Urbański – start">
+    <span class="rail__badge" aria-hidden="true">AU</span>
+    <span class="rail__name">Auto-Naprawa<small>Aleksander Urbański</small></span>
   </a>
-  <button class="nav__toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="nav__menu" id="menu">
-    <a href="#o-firmie">O firmie</a>
-    <a href="#uslugi">Usługi</a>
-    {{#opinie.pokazuj}}<a href="#opinie">Opinie</a>
-    {{/opinie.pokazuj}}<a href="#galeria" data-galeria-link hidden>Galeria</a>
-    <a href="#aktualnosci" data-events-link hidden>Aktualności</a>
-    <a href="#kontakt">Kontakt</a>
-    <a href="#rezerwacja" class="btn btn--small">Umów wizytę</a>
-    <span class="nav__social social-icons" data-social></span>
+
+  <nav class="rail__nav" id="menu" aria-label="Menu">
+    <a href="#start" data-nav="start"><svg aria-hidden="true"><use href="#ik-dom"/></svg><i>01</i><span>Start</span></a>
+    <a href="#uslugi" data-nav="uslugi"><svg aria-hidden="true"><use href="#ik-klucz"/></svg><i>02</i><span>Usługi</span></a>
+    <a href="#warsztat" data-nav="warsztat"><svg aria-hidden="true"><use href="#ik-warsztat"/></svg><i>03</i><span>Warsztat</span></a>
+    <a href="#rezerwacja" data-nav="rezerwacja"><svg aria-hidden="true"><use href="#ik-kalendarz"/></svg><i>04</i><span>Termin</span></a>
+    <a href="#kontakt" data-nav="kontakt"><svg aria-hidden="true"><use href="#ik-pin"/></svg><i>05</i><span>Kontakt</span></a>
   </nav>
+
+  <div class="rail__bottom">
+    <p class="rail__status" data-otwarte hidden></p>
+    <a class="rail__sos" href="tel:{{strona.pomoc_drogowa.tel_link}}">
+      <span class="rail__sos-label"><span class="puls" aria-hidden="true"></span>Pomoc drogowa 24/7</span>
+      <b>{{strona.pomoc_drogowa.telefon}}</b>
+    </a>
+    <div class="rail__social social-icons" data-social></div>
+  </div>
+
+  <!-- telefon: przycisk SOS w górnym pasku -->
+  <a class="topsos" href="tel:{{strona.pomoc_drogowa.tel_link}}" aria-label="Pomoc drogowa 24/7: {{strona.pomoc_drogowa.telefon}}">
+    <svg aria-hidden="true"><use href="#ik-tel"/></svg><span>SOS 24/7</span>
+  </a>
 </header>
 
-<main id="tresc" tabindex="-1">
-<!-- ============ HERO ============ -->
-<section class="hero{{#strona.hero.zdjecie?}} hero--foto{{/strona.hero.zdjecie?}}" id="start">
-  {{#strona.hero.zdjecie?}}<picture>
+<main id="tresc" class="views" tabindex="-1">
+
+<!-- ============ 01 · START ============ -->
+<section class="view hero" id="start" data-view aria-label="Start">
+  {{#strona.hero.zdjecie?}}<picture class="hero__foto">
     {{#strona.hero.srcset_webp?}}<source type="image/webp" srcset="{{strona.hero.srcset_webp}}" sizes="100vw">{{/strona.hero.srcset_webp?}}
-    <img class="hero__bg" src="{{strona.hero.zdjecie}}"{{#strona.hero.srcset?}} srcset="{{strona.hero.srcset}}" sizes="100vw"{{/strona.hero.srcset?}} alt="" fetchpriority="high">
+    <img src="{{strona.hero.zdjecie}}"{{#strona.hero.srcset?}} srcset="{{strona.hero.srcset}}" sizes="100vw"{{/strona.hero.srcset?}} alt="" fetchpriority="high">
   </picture>{{/strona.hero.zdjecie?}}
-  <div class="hero__road" aria-hidden="true"></div>
   <div class="hero__content">
-    <p class="hero__since"><span>{{strona.hero.napis}}</span></p>
+    <p class="hero__since"><span>Kolbudy</span><span>{{strona.hero.napis}}</span></p>
     <h1>{{{strona.hero.tytul_html}}}</h1>
     <p class="hero__lead">{{{strona.hero.opis_html}}}</p>
     <div class="hero__cta">
-      <a href="#rezerwacja" class="btn">Umów wizytę</a>
-      <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
+      <a href="#rezerwacja" class="btn">Umów wizytę <svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
+      <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
     </div>
     <p class="hero__open" data-otwarte hidden></p>
   </div>
-  <!-- grafika: samochód z góry na pasie ruchu (nawiązanie do starego logo) -->
-  <svg class="hero__car" viewBox="0 0 200 400" aria-hidden="true">
-    <defs>
-      <linearGradient id="lak" x1="0" x2="1"><stop offset="0" stop-color="#d99d00"/><stop offset=".5" stop-color="#ffc000"/><stop offset="1" stop-color="#d99d00"/></linearGradient>
-      <linearGradient id="szyba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset="1" stop-color="#15181c"/></linearGradient>
-    </defs>
-    <rect x="22" y="70" width="20" height="44" rx="6" fill="#0c0d0f"/><rect x="158" y="70" width="20" height="44" rx="6" fill="#0c0d0f"/>
-    <rect x="22" y="282" width="20" height="44" rx="6" fill="#0c0d0f"/><rect x="158" y="282" width="20" height="44" rx="6" fill="#0c0d0f"/>
-    <path d="M60 18 Q100 6 140 18 Q170 28 172 70 L176 330 Q174 384 140 390 Q100 396 60 390 Q26 384 24 330 L28 70 Q30 28 60 18Z" fill="url(#lak)"/>
-    <path d="M52 120 Q100 100 148 120 L140 170 Q100 160 60 170Z" fill="url(#szyba)"/>
-    <rect x="58" y="176" width="84" height="98" rx="10" fill="#e5ad00"/>
-    <path d="M60 282 Q100 272 140 282 L146 318 Q100 330 54 318Z" fill="url(#szyba)"/>
-    <path d="M40 40 Q52 26 70 22" stroke="#fff6cc" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-    <path d="M160 40 Q148 26 130 22" stroke="#fff6cc" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-    <rect x="46" y="382" width="22" height="6" rx="3" fill="#c0261f"/><rect x="132" y="382" width="22" height="6" rx="3" fill="#c0261f"/>
-    <path d="M100 30 L100 100" stroke="#d99d00" stroke-width="2"/>
-  </svg>
-  <a href="#o-firmie" class="hero__scroll" aria-label="Przewiń w dół"></a>
+
+  <!-- grafika: terenówka z boku (rysunek liniowy), koła się kręcą, nadwozie lekko buja -->
+  <div class="hero__scena" aria-hidden="true">
+    <svg class="hero__auto" viewBox="0 0 620 300">
+      <g class="auto__nadwozie">
+        <circle cx="46" cy="142" r="32" class="l zapas"/><circle cx="46" cy="142" r="14" class="l"/>
+        <path class="l nad" d="M64 204 H78 A64 64 0 1 1 202 204 H388 A64 64 0 1 1 512 204 H566 V152 L552 134 L404 124 L356 74 H84 Q64 74 64 94 Z"/>
+        <path class="l" d="M98 88 H240 V124 H98 Z M254 88 H342 L370 124 H254 Z"/>
+        <path class="l" d="M247 88 V200 M374 128 V200 M284 140 h20 M398 140 h18"/>
+        <path class="akcent" d="M70 164 H384"/>
+        <path class="l" d="M92 62 H346 M112 62 V74 M228 62 V74 M330 62 V74"/>
+        <rect class="akcent-f" x="292" y="50" width="54" height="9" rx="2"/>
+        <path class="l" d="M418 150 V130 L372 74 V54 H388"/>
+        <path class="l" d="M566 168 H590 V200 H560 M578 168 V200"/>
+        <circle cx="556" cy="146" r="6" class="akcent-f"/>
+        <path class="l" d="M590 186 q12 0 12 10 q0 8 -8 8"/>
+      </g>
+      <g class="kolo"><circle cx="140" cy="216" r="54" class="opona"/><circle cx="140" cy="216" r="47" class="bieznik"/><circle cx="140" cy="216" r="26" class="l"/><path class="l" d="M140 190 V242 M114 216 H166"/><circle cx="140" cy="216" r="6" class="akcent-f"/></g>
+      <g class="kolo"><circle cx="450" cy="216" r="54" class="opona"/><circle cx="450" cy="216" r="47" class="bieznik"/><circle cx="450" cy="216" r="26" class="l"/><path class="l" d="M450 190 V242 M424 216 H476"/><circle cx="450" cy="216" r="6" class="akcent-f"/></g>
+      <path class="grunt" d="M0 272 H620"/>
+    </svg>
+    <div class="hero__slad"></div>
+  </div>
+
+  <!-- „deska rozdzielcza”: najważniejsze informacje w kafelkach -->
+  <div class="dash">
+    <a class="dash__item dash__item--sos" href="tel:{{strona.pomoc_drogowa.tel_link}}">
+      <span class="dash__label"><span class="puls" aria-hidden="true"></span>Pomoc drogowa · całą dobę</span>
+      <b>{{strona.pomoc_drogowa.telefon}}</b>
+      <span class="dash__note">{{strona.pomoc_drogowa.opis}}</span>
+    </a>
+    {{#godziny?}}<a class="dash__item" href="#kontakt">
+      <span class="dash__label">Godziny warsztatu</span>
+      <b data-dzis>Kolbudy</b>
+      <span class="dash__note">{{#godziny}}<span>{{dni_txt}}: {{godz_txt}}</span>{{/godziny}}</span>
+    </a>{{/godziny?}}
+    <a class="dash__item" href="#uslugi">
+      <span class="dash__label">Usługi</span>
+      <b>{{#oferta.kategorie}}<em>{{nazwa}}</em>{{/oferta.kategorie}}</b>
+      <span class="dash__note">Zobacz, na czym polega każda z nich →</span>
+    </a>
+  </div>
+
+  <!-- aktualności (content/wydarzenia/) – pokazują się tylko, gdy są aktualne wpisy -->
+  <div class="news" id="aktualnosci" hidden>
+    <h2 class="news__title">{{teksty.wydarzenia_naglowek}}</h2>
+    <div class="events__list" id="events-list"></div>
+  </div>
+  <a class="next" href="#uslugi">Dalej: <b>Usługi</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ O FIRMIE ============ -->
-<section class="section about" id="o-firmie">
-  <div class="container about__grid">
-    {{#o_firmie.zdjecie?}}<figure class="about__photo reveal">
+<!-- ============ 02 · USŁUGI (kafelki + okienka „na czym to polega”) ============ -->
+<section class="view" id="uslugi" data-view aria-labelledby="uslugi-h">
+  <header class="view__head">
+    <p class="eyebrow"><i>02</i> Usługi</p>
+    <h2 id="uslugi-h">{{teksty.oferta_naglowek}}</h2>
+    <p class="view__sub">{{oferta.podtytul}} Kliknij kafelek, żeby zobaczyć, na czym polega usługa.</p>
+  </header>
+
+  <div class="chips" role="group" aria-label="Pokaż usługi z grupy" data-chips>
+    <button type="button" aria-pressed="true" data-kat="all">Wszystkie</button>
+    {{#oferta.kategorie}}<button type="button" aria-pressed="false" data-kat="{{kat}}">{{nazwa}} <small>{{ile}}</small></button>
+    {{/oferta.kategorie}}</div>
+
+  <ul class="tiles" data-tiles>
+    {{#oferta.zabiegi}}
+    <li class="tile" data-kat="{{kategoria}}">
+      <button type="button" class="tile__btn" data-pop="{{id}}" aria-haspopup="dialog">
+        <span class="tile__top"><svg class="tile__icon" aria-hidden="true"><use href="#ik-{{ikona}}"/></svg><span class="tile__nr">{{nr}}</span></span>
+        <span class="tile__kat">{{kategoria_nazwa}}</span>
+        <span class="tile__title">{{tytul}}</span>
+        {{#krotko}}<span class="tile__txt">{{krotko}}</span>{{/krotko}}
+        <span class="tile__more">Na czym polega <span aria-hidden="true">+</span></span>
+      </button>
+      <dialog class="pop" id="{{id}}" aria-labelledby="{{id}}-h">
+        <div class="pop__inner">
+          <header class="pop__head">
+            <svg class="pop__icon" aria-hidden="true"><use href="#ik-{{ikona}}"/></svg>
+            <div>
+              <p class="pop__kat">{{kategoria_nazwa}}</p>
+              <h3 id="{{id}}-h">{{tytul}}</h3>
+            </div>
+            <button type="button" class="pop__close" data-zamknij aria-label="Zamknij">×</button>
+          </header>
+          <div class="pop__body">
+            {{#krotko}}<p class="pop__lead">{{krotko}}</p>{{/krotko}}
+            {{{opis_html}}}
+          </div>
+          <footer class="pop__foot">
+            {{#czas}}<p class="pop__czas"><svg aria-hidden="true"><use href="#ik-zegar"/></svg><span>Ile trwa: <b>{{czas}}</b></span></p>{{/czas}}
+            <div class="pop__cta">
+              {{#pakiet}}<a class="btn" href="#rezerwacja" data-pakiet="{{pakiet}}">Umów wizytę</a>
+              <a class="btn btn--ghost" href="tel:{{strona.kontakt.tel_link}}"><svg aria-hidden="true"><use href="#ik-tel"/></svg>Zapytaj</a>{{/pakiet}}
+              {{^pakiet}}<a class="btn" href="tel:{{strona.pomoc_drogowa.tel_link}}"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.pomoc_drogowa.telefon}}</a>{{/pakiet}}
+            </div>
+          </footer>
+        </div>
+      </dialog>
+    </li>
+    {{/oferta.zabiegi}}
+  </ul>
+
+  <div class="callout">
+    <p><b>Nie widzisz swojej usterki?</b> Zadzwoń – powiemy od razu, czy pomożemy.</p>
+    <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
+  </div>
+
+  {{#oferta.faq?}}<div class="faq">
+    <h3>Częste pytania</h3>
+    {{#oferta.faq}}
+    <details name="faq">
+      <summary>{{pytanie}}</summary>
+      <p>{{{odpowiedz_html}}}</p>
+    </details>
+    {{/oferta.faq}}
+  </div>{{/oferta.faq?}}
+  <a class="next" href="#warsztat">Dalej: <b>Warsztat i opinie</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
+</section>
+
+<!-- ============ 03 · WARSZTAT: o firmie, opinie, galeria ============ -->
+<section class="view" id="warsztat" data-view aria-labelledby="warsztat-h">
+  <div class="about" id="o-firmie">
+    {{#o_firmie.zdjecie?}}<figure class="about__photo">
       <picture>
         {{#o_firmie.zdjecie_webp?}}<source type="image/webp" srcset="{{o_firmie.zdjecie_webp}}">{{/o_firmie.zdjecie_webp?}}
         <img src="{{o_firmie.zdjecie}}" alt="Warsztat Auto-Naprawa Aleksander Urbański" loading="lazy">
       </picture>
-      {{#o_firmie.podpis_zdjecia?}}<figcaption class="script">{{o_firmie.podpis_zdjecia}}</figcaption>{{/o_firmie.podpis_zdjecia?}}
-    </figure>{{/o_firmie.zdjecie?}}{{^o_firmie.zdjecie}}<div class="about__plate reveal" aria-hidden="true">
-      <span class="about__plate-top">Auto-Naprawa</span>
-      <span class="about__plate-year">{{o_firmie.rok}}</span>
-      <span class="about__plate-bottom">Kolbudy</span>
+      {{#o_firmie.podpis_zdjecia?}}<figcaption>{{o_firmie.podpis_zdjecia}}</figcaption>{{/o_firmie.podpis_zdjecia?}}
+    </figure>{{/o_firmie.zdjecie?}}{{^o_firmie.zdjecie}}<div class="about__stamp" aria-hidden="true">
+      <span>od roku</span><b>{{o_firmie.rok}}</b><span>Kolbudy</span>
     </div>{{/o_firmie.zdjecie}}
-    <div class="about__text reveal">
-      <p class="eyebrow">O firmie</p>
-      <h2>{{o_firmie.naglowek}}</h2>
+    <div class="about__text">
+      <p class="eyebrow"><i>03</i> Warsztat</p>
+      <h2 id="warsztat-h">{{o_firmie.naglowek}}</h2>
       {{{o_firmie.tekst_html}}}
-      {{#o_firmie.liczby?}}<ul class="about__facts">
-        {{#o_firmie.liczby}}<li><strong>{{liczba}}</strong><span>{{opis}}</span></li>
-        {{/o_firmie.liczby}}</ul>{{/o_firmie.liczby?}}
     </div>
+    {{#o_firmie.liczby?}}<ul class="facts">
+      {{#o_firmie.liczby}}<li><strong>{{liczba}}</strong><span>{{opis}}</span></li>
+      {{/o_firmie.liczby}}</ul>{{/o_firmie.liczby?}}
   </div>
-</section>
 
-<!-- ============ USŁUGI ============ -->
-<section class="section section--dark services" id="uslugi">
-  <div class="container">
-    <header class="section__head reveal">
-      <p class="eyebrow">Usługi</p>
-      <h2>{{teksty.oferta_naglowek}}</h2>
-      <p class="section__sub">{{oferta.podtytul}}</p>
-    </header>
-    <div class="services__grid">
-      {{#oferta.uslugi}}
-      <article class="service reveal">
-        <svg class="service__icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#ik-{{ikona}}"/></svg>
-        <h3>{{tytul}}</h3>
-        {{#opis}}<p class="service__lead">{{opis}}</p>{{/opis}}
-        <ul>
-          {{#punkty}}<li>{{.}}</li>
-          {{/punkty}}</ul>
-      </article>
-      {{/oferta.uslugi}}
-    </div>
-    <div class="services__cta reveal">
-      <p><b>Nie widzisz swojej usterki na liście?</b> Zadzwoń – powiemy, czy pomożemy.</p>
-      <a href="tel:{{strona.kontakt.tel_link}}" class="btn">{{strona.kontakt.telefon}}</a>
-    </div>
-
-    {{#oferta.faq?}}<div class="faq reveal">
-      <h3>Częste pytania</h3>
-      {{#oferta.faq}}
-      <details>
-        <summary>{{pytanie}}</summary>
-        <p>{{{odpowiedz_html}}}</p>
-      </details>
-      {{/oferta.faq}}
-    </div>{{/oferta.faq?}}
-  </div>
-</section>
-
-<!-- ============ OPINIE (content/opinie.json; filtr: min. liczba gwiazdek) ============ -->
-{{#opinie.pokazuj}}
-<section class="section section--yellow reviews" id="opinie">
-  <div class="container">
-    <header class="section__head reviews__head reveal">
+  {{#opinie.pokazuj}}
+  <div class="reviews" id="opinie">
+    <header class="reviews__head">
       <div>
         <p class="eyebrow">Opinie z Google</p>
         <h2>{{opinie.naglowek}}</h2>
@@ -174,7 +233,7 @@
       {{#opinie.ocena?}}<p class="reviews__score"><b>{{opinie.ocena}}</b><span class="stars" style="--ocena: {{opinie.ocena_num}}" aria-label="średnia ocena {{opinie.ocena}} na 5"></span>{{#opinie.liczba_opinii?}}<small>{{opinie.liczba_opinii}} opinii w Google</small>{{/opinie.liczba_opinii?}}</p>{{/opinie.ocena?}}
     </header>
     {{#opinie.sa_przyklady}}<p class="reviews__demo">Na razie przykładowe opinie – podmienimy je na prawdziwe z profilu Google warsztatu.</p>{{/opinie.sa_przyklady}}
-    <div class="slider reveal" data-slider aria-roledescription="karuzela" aria-label="Opinie klientów">
+    <div class="slider" data-slider aria-roledescription="karuzela" aria-label="Opinie klientów">
       <div class="slider__track" tabindex="0">
         {{#opinie.lista}}
         <figure class="review" aria-roledescription="slajd">
@@ -190,79 +249,67 @@
         <button type="button" class="slider__btn" data-dir="1" aria-label="Następna opinia">›</button>
       </div>
     </div>
-    {{#opinie.link_google?}}<p class="reviews__more reveal"><a href="{{opinie.link_google}}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google ›</a></p>{{/opinie.link_google?}}
+    {{#opinie.link_google?}}<p class="reviews__more"><a href="{{opinie.link_google}}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google ›</a></p>{{/opinie.link_google?}}
   </div>
-</section>
-{{/opinie.pokazuj}}
+  {{/opinie.pokazuj}}
 
-<!-- ============ GALERIA (zdjęcia: media/galeria/<kategoria>/; ukryta, gdy brak zdjęć) ============ -->
-<section class="section portfolio" id="galeria" hidden>
-  <div class="container">
-    <header class="section__head reveal">
+  <!-- galeria (zdjęcia: media/galeria/<kategoria>/; ukryta, gdy brak zdjęć) -->
+  <div class="portfolio" id="galeria" hidden>
+    <header class="view__head view__head--small">
       <p class="eyebrow">Galeria</p>
       <h2>{{galeria.tytul}}</h2>
-      <p class="section__sub">{{galeria.podtytul}}</p>
+      <p class="view__sub">{{galeria.podtytul}}</p>
     </header>
-    <div class="filters" id="filters" role="group" aria-label="Kategorie zdjęć"></div>
+    <div class="chips" id="filters" role="group" aria-label="Kategorie zdjęć"></div>
     <div class="gallery" id="gallery"></div>
     <div class="gallery__more" id="gallery-more" hidden>
-      <button type="button" class="btn btn--outline">Pokaż więcej zdjęć</button>
+      <button type="button" class="btn btn--ghost">Pokaż więcej zdjęć</button>
     </div>
   </div>
+  <a class="next" href="#rezerwacja">Dalej: <b>Umów termin</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ AKTUALNOŚCI (treść: content/wydarzenia/) ============ -->
-<section class="section section--steel events" id="aktualnosci" hidden>
-  <div class="container">
-    <header class="section__head reveal">
-      <p class="eyebrow">Aktualności</p>
-      <h2>{{teksty.wydarzenia_naglowek}}</h2>
-      {{#teksty.wydarzenia_podtytul?}}<p class="section__sub">{{teksty.wydarzenia_podtytul}}</p>{{/teksty.wydarzenia_podtytul?}}
-    </header>
-    <div class="events__list" id="events-list"></div>
-  </div>
+<!-- ============ 04 · TERMIN (własny kalendarz: js/rezerwacje.js + rezerwacje/Kod.gs) ============ -->
+<section class="view" id="rezerwacja" data-view aria-labelledby="rezerwacja-h">
+  <header class="view__head">
+    <p class="eyebrow"><i>04</i> Termin</p>
+    <h2 id="rezerwacja-h">{{teksty.rezerwacja_naglowek}}</h2>
+    <p class="view__sub">{{teksty.rezerwacja_podtytul}}</p>
+  </header>
+  <ol class="steps">
+    {{#teksty.kroki}}<li><span>{{nr}}</span>{{tekst}}</li>
+    {{/teksty.kroki}}</ol>
+  <div class="booking__frame" id="booking"></div>
+  <a class="next" href="#kontakt">Dalej: <b>Kontakt i dojazd</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ REZERWACJA (własny kalendarz: js/rezerwacje.js + rezerwacje/Kod.gs) ============ -->
-<section class="section booking" id="rezerwacja">
-  <div class="container">
-    <header class="section__head reveal">
-      <p class="eyebrow">Rezerwacja</p>
-      <h2>{{teksty.rezerwacja_naglowek}}</h2>
-      <p class="section__sub">{{teksty.rezerwacja_podtytul}}</p>
-    </header>
-    <ol class="steps reveal">
-      {{#teksty.kroki}}<li><span>{{nr}}</span>{{tekst}}</li>
-      {{/teksty.kroki}}</ol>
-    <div class="booking__frame reveal" id="booking"></div>
-  </div>
-</section>
-
-<!-- ============ KONTAKT ============ -->
-<section class="section section--dark contact" id="kontakt">
-  <div class="container contact__grid">
-    <div class="contact__info reveal">
-      <p class="eyebrow">Kontakt</p>
-      <h2>{{strona.kontakt.naglowek}}</h2>
-      <p>{{strona.kontakt.wstep}}</p>
+<!-- ============ 05 · KONTAKT ============ -->
+<section class="view contact" id="kontakt" data-view aria-labelledby="kontakt-h">
+  <header class="view__head">
+    <p class="eyebrow"><i>05</i> Kontakt</p>
+    <h2 id="kontakt-h">{{strona.kontakt.naglowek}}</h2>
+    <p class="view__sub">{{strona.kontakt.wstep}}</p>
+  </header>
+  <div class="contact__grid">
+    <div class="contact__info">
       <ul class="contact__phones">
         <li><span>Serwis i pomoc drogowa</span><a href="tel:{{strona.kontakt.tel_link}}">{{strona.kontakt.telefon}}</a></li>
         {{#strona.kontakt.telefon2?}}<li><span>Telefon stacjonarny</span><a href="tel:{{strona.kontakt.tel2_link}}">{{strona.kontakt.telefon2}}</a></li>{{/strona.kontakt.telefon2?}}
       </ul>
       <ul class="contact__list" id="contact-list"></ul>
       {{#godziny?}}<table class="hours">
-        <caption>Godziny otwarcia warsztatu</caption>
+        <caption>Godziny otwarcia</caption>
         {{#godziny}}<tr data-dni="{{numery}}"><th scope="row">{{dni_txt}}</th><td>{{godz_txt}}</td></tr>
         {{/godziny}}<tr class="hours__sos"><th scope="row">Pomoc drogowa</th><td>całą dobę, 7 dni</td></tr>
       </table>{{/godziny?}}
       <div class="contact__social social-icons social-icons--labels" data-social></div>
     </div>
 
-    <div class="contact__side reveal">
+    <div class="contact__side">
       <!-- mapa Google wczytuje się dopiero po kliknięciu (bez tego każde wejście na stronę łączyłoby się z Google) -->
       <div class="map" data-map="{{strona.kontakt.mapa_embed}}">
         <div class="map__placeholder">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-pin"/></svg>
+          <svg aria-hidden="true"><use href="#ik-pin"/></svg>
           <p><b>{{strona.kontakt.adres}}</b></p>
           <button type="button" class="btn btn--small">Pokaż mapę</button>
           {{#strona.kontakt.mapa?}}<a href="{{strona.kontakt.mapa}}" target="_blank" rel="noopener">Wyznacz trasę w Google Maps ›</a>{{/strona.kontakt.mapa?}}
@@ -270,7 +317,6 @@
         </div>
       </div>
 
-      <!-- method/action: gdyby JavaScript zawiódł, dane nie trafią do paska adresu (wysyłkę robi js/main.js) -->
       <form class="form" id="contact-form" method="post" action="#" novalidate>
         <h3>Napisz do nas</h3>
         <div class="form__row">
@@ -279,8 +325,8 @@
         </div>
         <label>Sprawa
           <select name="session_type">
-            {{#oferta.uslugi}}<option>{{tytul}}</option>
-            {{/oferta.uslugi}}<option>Wycena naprawy</option>
+            {{#oferta.zabiegi}}<option>{{tytul}}</option>
+            {{/oferta.zabiegi}}<option>Wycena naprawy</option>
             <option>Inne</option>
           </select>
         </label>
@@ -293,19 +339,12 @@
     </div>
   </div>
 </section>
-</main>
 
 <footer class="footer">
-  <div class="footer__stripe" aria-hidden="true"></div>
-  {{#teksty.stopka_napis?}}<p class="script">{{teksty.stopka_napis}}</p>{{/teksty.stopka_napis?}}
-  <div class="footer__social social-icons" data-social></div>
+  {{#teksty.stopka_napis?}}<p class="footer__napis">{{teksty.stopka_napis}}</p>{{/teksty.stopka_napis?}}
   <p class="footer__copy">© <span id="year"></span> Auto-Naprawa Aleksander Urbański · Kolbudy · <a href="polityka-prywatnosci.html">Polityka prywatności</a></p>
 </footer>
-
-<!-- przycisk „Zadzwoń” na telefonie -->
-<a class="callfab" href="tel:{{strona.kontakt.tel_link}}" aria-label="Zadzwoń: {{strona.kontakt.telefon}}">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ik-tel"/></svg><span>Zadzwoń</span>
-</a>
+</main>
 
 <!-- ============ LIGHTBOX ============ -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia">
@@ -318,14 +357,34 @@
   <button type="button" class="lightbox__nav lightbox__next" aria-label="Następne zdjęcie">›</button>
 </div>
 
-<!-- ============ IKONY ============ -->
+<!-- ============ IKONY (24×24, rysowane kreską) ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="ik-klucz" viewBox="0 0 48 48"><path fill="currentColor" d="M41.6 9.9l-6.3 6.3-4.4-1.1-1.1-4.4 6.3-6.3a11 11 0 0 0-13.8 13.6L5.7 34.6a4.2 4.2 0 0 0 5.9 5.9l16.6-16.6A11 11 0 0 0 41.6 9.9zM8.7 38.6a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></symbol>
-  <symbol id="ik-klima" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20"/><path d="M18 7l6 5 6-5M18 41l6-5 6 5M5 21.5l7.7-1.5-2.6-7.4M43 26.5l-7.7 1.5 2.6 7.4M5 26.5l7.7 1.5-2.6 7.4M43 21.5l-7.7-1.5 2.6-7.4"/></g></symbol>
-  <symbol id="ik-4x4" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 30v-8l5-9h20l6 9h7a3 3 0 0 1 3 3v5h-4"/><path d="M15 30h14M4 30h3"/><circle cx="11" cy="31" r="5"/><circle cx="34" cy="31" r="5"/><path d="M12 13v9h21M22 13v9"/></g></symbol>
-  <symbol id="ik-laweta" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 33V20h9l5-7h8v20M25 27h20v6"/><path d="M28 27l6-8h6l4 8"/><circle cx="10" cy="35" r="4"/><circle cx="36" cy="35" r="4"/><path d="M14 35h18M3 33h3M40 35h4"/></g></symbol>
-  <symbol id="ik-tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></symbol>
-  <symbol id="ik-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="ik-dom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="ik-warsztat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21V9l10-6 10 6v12M6 21v-9h12v9M6 15h12M6 18h12"/></symbol>
+  <symbol id="ik-kalendarz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2"/></symbol>
+  <symbol id="ik-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></symbol>
+  <symbol id="ik-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h3.5l1.7 4.4-2.3 1.4a11.5 11.5 0 0 0 5.3 5.3l1.4-2.3L19 13.5V17a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="ik-strzalka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="ik-zegar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="ik-klucz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 9.8L4.5 19.5a1.4 1.4 0 0 0 2 2l9.7-9.7"/><path d="M20.3 11.9a4.5 4.5 0 0 1-5.9-.4 4.5 4.5 0 0 1-.4-5.9l2.6 2.6 2.3-.3.3-2.3-2.6-2.6a4.5 4.5 0 0 1 3.7 8.9z"/></symbol>
+  <symbol id="ik-klima" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M3.5 10.5l3.4-.4-1.3-3.2M20.5 13.5l-3.4.4 1.3 3.2M3.5 13.5l3.4.4-1.3 3.2M20.5 10.5l-3.4-.4 1.3-3.2"/></symbol>
+  <symbol id="ik-4x4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16v-4l2.5-5h10l3 5h3.5a1 1 0 0 1 1 1v3h-2M8 16h7M2 16h1.5M6 7v5h11M11 7v5"/><circle cx="5.8" cy="16.2" r="2.3"/><circle cx="17.2" cy="16.2" r="2.3"/></symbol>
+  <symbol id="ik-laweta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17v-6h4.5L9 7.5h3.5V17M12.5 14H22v3M14 14l3-4h3l2 4"/><circle cx="5" cy="17.5" r="2"/><circle cx="18" cy="17.5" r="2"/><path d="M7 17.5h9"/></symbol>
+  <symbol id="ik-diag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/><path d="M5.5 11h3l1.5-3 2.5 6 1.5-3h4.5"/></symbol>
+  <symbol id="ik-olej" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l2-2h6l5 3-6 8H5a2 2 0 0 1-2-2zM7 9V7M5 5h4"/><path d="M21 15.5c0 1-.7 1.8-1.5 1.8S18 16.5 18 15.5c0-1 1.5-3 1.5-3s1.5 2 1.5 3z"/></symbol>
+  <symbol id="ik-rozrzad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="7" r="3"/><path d="M4 12.6L14.6 5M10 17.5L19.5 9"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="7" r=".8"/></symbol>
+  <symbol id="ik-sprzeglo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="ik-amortyzator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M9 5h6M12 19v3M9 19h6"/><path d="M8 7l8 2-8 2 8 2-8 2 8 2"/></symbol>
+  <symbol id="ik-hamulec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="2.5"/><path d="M15 3.5a10 10 0 0 1 5.5 6.5L17 11.5a6 6 0 0 0-3.2-4.2z"/></symbol>
+  <symbol id="ik-geometria" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="2" transform="rotate(-6 5.5 12)"/><rect x="16" y="4" width="5" height="16" rx="2" transform="rotate(6 18.5 12)"/><path d="M8.5 12h7M10 10l-1.5 2 1.5 2M14 10l1.5 2-1.5 2"/></symbol>
+  <symbol id="ik-elektryka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="ik-orzech" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.5 0 7.5 3.8 7.5 9S16.5 21 12 21s-7.5-3.8-7.5-9S7.5 3 12 3zM12 3v18"/><path d="M8 7.5c1.5 1 1.5 2.5 0 3.5s-1.5 2.5 0 3.5M16 7.5c-1.5 1-1.5 2.5 0 3.5s1.5 2.5 0 3.5"/></symbol>
+  <symbol id="ik-szczelnosc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5M7 20h10"/><circle cx="12" cy="14" r="1"/></symbol>
+  <symbol id="ik-ozon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><circle cx="16.5" cy="8" r="3"/><circle cx="17.5" cy="17" r="2"/><circle cx="7.5" cy="6.5" r="1.5"/></symbol>
+  <symbol id="ik-wyciagarka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="11" height="8" rx="1.5"/><path d="M6 8v8M11 8v8M14 12h5.5a2 2 0 0 1 0 4h-.5"/><path d="M19 16v2.5a1.5 1.5 0 0 1-3 0"/></symbol>
+  <symbol id="ik-lift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="17" r="4.5"/><circle cx="12" cy="17" r="1.6"/><path d="M12 2v8M8.5 5.5L12 2l3.5 3.5M4 12.5V8M20 12.5V8"/></symbol>
+  <symbol id="ik-swiatlo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="11" height="8" rx="4"/><path d="M16 7l5-2M16 12h6M16 17l5 2"/></symbol>
+  <symbol id="ik-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-6h5l2 6M9 10l-1-3H5M14 10l2-3h3M19 16l-3-6"/></symbol>
 </svg>
 
 <script src="js/config.js"></script>

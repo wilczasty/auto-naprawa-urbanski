@@ -197,6 +197,55 @@ content:
             label: Co robimy (punkty)
             type: string
             list: true
+          - name: filtr
+            label: Krótka nazwa (przycisk filtra nad kafelkami)
+            type: string
+      - name: zabiegi
+        label: Kafelki usług (z okienkiem „na czym to polega”)
+        description: >-
+          Każdy kafelek po kliknięciu otwiera okienko z krótkim opisem. Grupa = ikona jednej z grup usług powyżej
+          (po niej działają przyciski filtrów). Pusta linia w opisie = nowy akapit, **tekst** = pogrubienie.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{tytul}"
+        fields:
+          - name: kategoria
+            label: Grupa
+            type: select
+            default: klucz
+            options:
+              values:
+                - name: klucz
+                  label: Mechanika
+                - name: klima
+                  label: Klimatyzacja
+                - name: 4x4
+                  label: Off-road 4x4
+                - name: laweta
+                  label: Pomoc drogowa
+          - name: ikona
+            label: Ikona
+            type: select
+            options:
+              values: [klucz, klima, 4x4, laweta, diag, olej, rozrzad, sprzeglo, amortyzator, hamulec, geometria, elektryka, orzech, szczelnosc, ozon, wyciagarka, lift, swiatlo, moto]
+          - name: tytul
+            label: Nazwa
+            type: string
+            required: true
+          - name: krotko
+            label: Jedno zdanie na kafelku
+            type: string
+          - name: opis
+            label: Na czym to polega (okienko)
+            type: text
+          - name: czas
+            label: Ile trwa (np. ok. 1 h)
+            type: string
+          - name: pakiet
+            label: Kod usługi do rezerwacji online (np. DIAG) – pusty = przycisk „Zadzwoń”
+            type: string
       - name: pakiety
         label: Usługi do rezerwacji online
         description: >-
