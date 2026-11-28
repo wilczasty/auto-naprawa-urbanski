@@ -153,6 +153,180 @@
     };
   });
 
+  /* ---------- wersja E: kokpit – hologram auta na komputerze pokładowym + klikalne elementy ----------
+     Model to zbiór odcinków 3D (x = długość auta, przód w +x; y = wysokość; z = szerokość), w grupach.
+     Co klatkę obracamy go wokół osi pionowej, rzutujemy z perspektywą i wpisujemy jako „d” ścieżek w <g data-holo>.
+     Grupa podświetla się w CSS wg data-akt (klucz / klima / 4x4 / laweta = ikona grupy usług w content/oferta.json). */
+  czesc("kokpit", () => {
+    const kokpit = $("[data-kokpit]");
+    if (!kokpit) return;
+    const holo = $("[data-holo]", kokpit);
+    const G = {};
+    const odc = (g, a, b) => (G[g] ||= []).push([a, b]);
+    const petla = (g, pkt, zamknij = true) => pkt.forEach((p, i) => (i < pkt.length - 1 || zamknij) && odc(g, p, pkt[(i + 1) % pkt.length]));
+    const okrag = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * Math.PI * 2));
+
+    // nadwozie: profil boczny (z nadkolami) „wyciągnięty” na szerokość; dach węższy niż dół
+    const KOLO_X = 1.45, KOLO_Y = 0.42, KOLO_R = 0.42;
+    const luk = (cx, od, doo) => Array.from({ length: 9 }, (_, i) => { const t = od + (doo - od) * i / 8; return [cx + 0.53 * Math.cos(t), KOLO_Y + 0.53 * Math.sin(t)]; });
+    const profil = [[2.26, .48], [2.3, .95], [2.14, 1.1], [1.0, 1.16], [.52, 1.78], [-1.94, 1.8], [-2.18, 1.72], [-2.22, .48],
+      ...luk(-KOLO_X, Math.PI, 0), ...luk(KOLO_X, Math.PI, 0)];
+    const szer = y => (y > 1.4 ? .8 : .97);
+    [1, -1].forEach(s => petla("nadwozie", profil.map(([x, y]) => [x, y, s * szer(y)])));
+    profil.slice(0, 8).forEach(([x, y]) => odc("nadwozie", [x, y, szer(y)], [x, y, -szer(y)]));
+    // okna, słupki, drzwi
+    [1, -1].forEach(s => {
+      const z = s * .93;
+      petla("okna", [[.94, 1.2, z], [.54, 1.7, z * .88], [-1.9, 1.72, z * .88], [-2.1, 1.62, z * .9], [-2.12, 1.2, z]]);
+      odc("okna", [-.42, 1.2, z], [-.42, 1.71, z * .88]); odc("okna", [-1.32, 1.2, z], [-1.32, 1.72, z * .88]);
+      odc("nadwozie", [.9, .56, s * .97], [.9, 1.16, s * .97]); odc("nadwozie", [-.46, .56, s * .97], [-.46, 1.16, s * .97]);
+      odc("nadwozie", [.6, 1.02, s * .99], [.36, 1.02, s * .99]); odc("nadwozie", [-.76, 1.02, s * .99], [-1, 1.02, s * .99]);
+      // reflektory
+      petla("nadwozie", okrag(10, t => [2.31, .84 + .09 * Math.sin(t), s * .66 + .09 * Math.cos(t)]));
+    });
+    [.62, .72, .82].forEach(y => odc("nadwozie", [2.3, y, .5], [2.3, y, -.5]));   // atrapa
+    // koło zapasowe na tylnych drzwiach
+    petla("teren", okrag(14, t => [-2.3, 1.02 + .36 * Math.sin(t), .36 * Math.cos(t)]));
+    petla("teren", okrag(10, t => [-2.32, 1.02 + .18 * Math.sin(t), .18 * Math.cos(t)]));
+    // bagażnik dachowy, belka LED, snorkel, wyciągarka
+    [.7, -.7].forEach(z => { odc("teren", [.3, 1.96, z], [-1.8, 1.96, z]); odc("teren", [.2, 1.79, z], [.2, 1.96, z]); odc("teren", [-1.7, 1.8, z], [-1.7, 1.96, z]); });
+    [.25, -.5, -1.25, -1.78].forEach(x => odc("teren", [x, 1.96, .7], [x, 1.96, -.7]));
+    petla("teren", [[.42, 1.93, .62], [.42, 2.03, .62], [.42, 2.03, -.62], [.42, 1.93, -.62]]);
+    petla("teren", [[1.55, 1.1, .99], [.95, 1.2, .99], [.62, 1.86, .9], [.86, 1.9, .9]], false);
+    petla("teren", [[2.3, .5, .34], [2.44, .5, .34], [2.44, .72, .34], [2.44, .72, -.34], [2.44, .5, -.34], [2.3, .5, -.34]], false);
+    odc("teren", [2.44, .6, 0], [2.56, .52, 0]);
+    // silnik pod maską
+    const sil = [[1.18, .62], [2.02, .62], [2.02, 1.04], [1.18, 1.04]];
+    [.5, -.5].forEach(z => petla("silnik", sil.map(([x, y]) => [x, y, z])));
+    sil.forEach(([x, y]) => odc("silnik", [x, y, .5], [x, y, -.5]));
+    [1.35, 1.55, 1.75].forEach(x => petla("silnik", okrag(8, t => [x + .07 * Math.cos(t), 1.04, .07 * Math.sin(t) + .2])));
+    petla("silnik", okrag(12, t => [2.04, .8 + .14 * Math.sin(t), -.25 + .14 * Math.cos(t)]));     // koło pasowe
+    // koła (opona: dwa okręgi + łączenia, felga, szprychy) i amortyzatory
+    [[KOLO_X, 1], [KOLO_X, -1], [-KOLO_X, 1], [-KOLO_X, -1]].forEach(([cx, s]) => {
+      const zew = okrag(16, t => [cx + KOLO_R * Math.cos(t), KOLO_Y + KOLO_R * Math.sin(t), s * 1.02]);
+      const wew = okrag(16, t => [cx + KOLO_R * Math.cos(t), KOLO_Y + KOLO_R * Math.sin(t), s * .74]);
+      petla("kola", zew); petla("kola", wew);
+      zew.forEach((p, i) => i % 2 === 0 && odc("kola", p, wew[i]));
+      petla("kola", okrag(10, t => [cx + .22 * Math.cos(t), KOLO_Y + .22 * Math.sin(t), s * 1.04]));
+      for (let i = 0; i < 5; i++) { const t = i / 5 * Math.PI * 2; odc("kola", [cx, KOLO_Y, s * 1.04], [cx + .22 * Math.cos(t), KOLO_Y + .22 * Math.sin(t), s * 1.04]); }
+      const spr = Array.from({ length: 9 }, (_, i) => [cx + (i % 2 ? .07 : -.07), KOLO_Y + .05 + i * .075, s * .66]);
+      petla("zaw", spr, false);
+    });
+    // klimatyzacja: wentylator w desce + strumienie powietrza w kabinie (falują w czasie)
+    const wiatrak = okrag(10, t => [.86, 1.1 + .16 * Math.sin(t), .16 * Math.cos(t)]);
+    petla("klima", wiatrak);
+    const strumienie = [-.45, 0, .45].map(z => ({ z, y: 1.38 }));
+    // podłoże: okręgi i podziałka
+    const grunt = [];
+    [2.9, 3.2].forEach(r => grunt.push(...okrag(40, t => [r * Math.cos(t), 0, r * Math.sin(t)]).map((p, i, a) => [p, a[(i + 1) % a.length]])));
+    for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; grunt.push([[3.2 * Math.cos(t), 0, 3.2 * Math.sin(t)], [3.45 * Math.cos(t), 0, 3.45 * Math.sin(t)]]); }
+
+    const sciezki = {};
+    holo.querySelectorAll("path[data-g]").forEach(p => (sciezki[p.dataset.g] = p));
+    const CX = 800, CY = 742, S = 64, D = 9, POCH = -0.32;
+    const cp = Math.cos(POCH), sp = Math.sin(POCH);
+    const klatka = (kat, czas) => {
+      const ca = Math.cos(kat), sa = Math.sin(kat);
+      const rzut = ([x, y, z]) => {
+        const X = x * ca + z * sa, Z = -x * sa + z * ca, Y = y - .9;
+        const Y2 = Y * cp - Z * sp, Z2 = Y * sp + Z * cp;
+        const f = D / (D - Z2);
+        return (CX + X * S * f).toFixed(1) + " " + (CY - Y2 * S * f).toFixed(1);
+      };
+      const d = lista => lista.map(([a, b]) => "M" + rzut(a) + "L" + rzut(b)).join("");
+      // strumienie powietrza
+      G.klima = G.klima.filter(o => !o.wiatr);
+      strumienie.forEach(({ z, y }) => {
+        let poprz = null;
+        for (let i = 0; i <= 10; i++) {
+          const x = .8 - i * .26, p = [x, y + .06 * Math.sin(i * .9 - czas * 4 + z * 3), z];
+          if (poprz && i % 2) { const o = [poprz, p]; o.wiatr = true; G.klima.push(o); }
+          poprz = p;
+        }
+      });
+      for (const g in sciezki) sciezki[g].setAttribute("d", d(g === "grunt" ? grunt : (G[g] || [])));
+    };
+
+    // animacja tylko, gdy kokpit widać (ekran Start, karta przeglądarki na wierzchu)
+    const bezRuchu = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let kat = .7, widac = true, ost = 0, rid = 0;
+    const tik = t => {
+      rid = 0;
+      if (!widac || document.hidden) return;
+      const dt = ost ? Math.min(t - ost, 60) / 1000 : 0;
+      ost = t; kat += dt * .45;
+      klatka(kat, t / 1000);
+      rid = requestAnimationFrame(tik);
+    };
+    const start = () => { if (!bezRuchu && !rid) { ost = 0; rid = requestAnimationFrame(tik); } };
+    klatka(kat, 0);
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { widac = e.isIntersecting; if (widac) start(); }).observe(kokpit);
+    document.addEventListener("visibilitychange", () => !document.hidden && start());
+    start();
+
+    // zegar na ekranie komputera
+    const zegar = $("[data-zegar]", kokpit);
+    const ustawZegar = () => { if (zegar) zegar.textContent = new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }); };
+    ustawZegar(); setInterval(ustawZegar, 20000);
+
+    // panel HUD: listy usług z kafelków ekranu Usługi
+    const hud = $("[data-hud]", kokpit);
+    const karty = [...hud.querySelectorAll("[data-hud-kat]")];
+    karty.forEach(k => {
+      const lista = $("[data-hud-lista]", k);
+      document.querySelectorAll(`[data-tiles] .tile[data-kat="${CSS.escape(k.dataset.hudKat)}"]`).forEach(t => {
+        const btn = $("[data-pop]", t), tytul = $(".tile__title", t)?.textContent || "";
+        const li = document.createElement("li");
+        li.innerHTML = `<button type="button" data-otworz="${esc(btn.dataset.pop)}">${$(".tile__icon", t)?.outerHTML.replace("tile__icon", "") || ""}<span>${esc(tytul)}</span></button>`;
+        lista.append(li);
+      });
+    });
+    const tekstEkranu = $("[data-ekran-tekst]", kokpit);
+    const spoty = [...kokpit.querySelectorAll(".spot[data-kat]")];
+    const skroty = [...document.querySelectorAll(".skroty [data-kat]")];
+    const telefon = matchMedia("(max-width: 960px)");
+    const wybierz = (kat, { przewin = false } = {}) => {
+      holo.dataset.akt = kat || "";
+      kokpit.classList.toggle("is-wybrany", !!kat);
+      spoty.forEach(s => s.classList.toggle("is-active", !!kat && s.dataset.kat === kat));
+      skroty.forEach(b => b.setAttribute("aria-pressed", b.dataset.kat === kat));
+      let karta = null;
+      karty.forEach(k => { const ta = k.dataset.hudKat === kat; k.hidden = !ta; if (ta) karta = k; });
+      $("[data-hud-pusty]", hud).hidden = !!karta;
+      if (tekstEkranu) tekstEkranu.textContent = karta ? "SKAN: " + $(".hud__tytul", karta).textContent.toUpperCase() + " · " + $("[data-hud-lista]", karta).children.length + " USŁ." : "SKAN POJAZDU · WYBIERZ ELEMENT KOKPITU";
+      if (karta && przewin && telefon.matches) hud.scrollIntoView({ behavior: bezRuchu ? "auto" : "smooth", block: "start" });
+    };
+    // filtr na ekranie Usługi (przyciski grup)
+    const filtruj = kat => {
+      const b = document.querySelector(`[data-chips] button[data-kat="${CSS.escape(kat || "all")}"]`);
+      if (b && b.getAttribute("aria-pressed") !== "true") b.click();
+    };
+    kokpit.addEventListener("click", e => {
+      const spot = e.target.closest(".spot[data-kat]");
+      if (spot) {
+        if (!spot.dataset.kat) { filtruj(""); return; }              // ekran komputera → wszystkie usługi
+        e.preventDefault();
+        wybierz(holo.dataset.akt === spot.dataset.kat ? "" : spot.dataset.kat, { przewin: true });
+        return;
+      }
+      if (e.target.closest("[data-hud-zamknij]")) { wybierz(""); return; }
+      const f = e.target.closest("[data-filtr]");
+      if (f) { filtruj(f.dataset.filtr); return; }
+      const o = e.target.closest("[data-otworz]");
+      if (o) {   // usługa z listy → ekran Usługi z filtrem grupy i od razu okienko „na czym polega”
+        filtruj(holo.dataset.akt);
+        const otworz = () => { const d = document.getElementById(o.dataset.otworz); if (d?.showModal && !d.open) d.showModal(); };
+        document.addEventListener("widok", () => setTimeout(otworz, 60), { once: true });
+        location.hash = "#uslugi";
+      }
+    });
+    skroty.forEach(b => b.addEventListener("click", () => wybierz(holo.dataset.akt === b.dataset.kat ? "" : b.dataset.kat, { przewin: true })));
+    // podgląd: ?skan=klucz|klima|4x4|laweta – od razu wybrana grupa
+    const skan = new URLSearchParams(location.search).get("skan");
+    if (skan && karty.some(k => k.dataset.hudKat === skan)) wybierz(skan);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && holo.dataset.akt && !document.querySelector("dialog[open]")) wybierz(""); });
+  });
+
   /* ---------- animacje przy przewijaniu ---------- */
   let io = null;
   czesc("animacje", () => {
