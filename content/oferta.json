@@ -155,6 +155,15 @@
     },
     {
       "kategoria": "klucz",
+      "ikona": "kolo",
+      "tytul": "Wymiana kół i opon",
+      "krotko": "Sezonowa zmiana opon, przełożenie kół, kontrola ciśnienia.",
+      "opis": "Zdejmujemy koła, sprawdzamy stan opon i bieżnika, zakładamy komplet na nowy sezon i dokręcamy śruby kluczem dynamometrycznym z właściwym momentem.\n\nPrzy okazji rzucamy okiem na klocki, tarcze i zawieszenie – jeśli coś niepokoi, powiemy od razu.",
+      "czas": "ok. 30–60 min",
+      "pakiet": "NAPRAWA"
+    },
+    {
+      "kategoria": "klucz",
       "ikona": "geometria",
       "tytul": "Geometria kół",
       "krotko": "Auto jedzie prosto, a opony zużywają się równo.",

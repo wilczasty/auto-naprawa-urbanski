@@ -470,7 +470,19 @@ const listaOpinii = (opinie.opinie || [])
 if (opinie.pokazuj !== false && (opinie.opinie || []).length && !listaOpinii.length) warn(`opinie: żadna opinia nie ma co najmniej ${minGw} gwiazdek – sekcja opinii ukryta`);
 /* ---------- kafelki usług (content/oferta.json → zabiegi) ---------- */
 const IKONY_ZABIEGOW = ["klucz", "klima", "4x4", "laweta", "diag", "olej", "rozrzad", "sprzeglo", "amortyzator", "hamulec",
-  "geometria", "elektryka", "orzech", "szczelnosc", "ozon", "wyciagarka", "lift", "swiatlo", "moto"];
+  "geometria", "elektryka", "orzech", "szczelnosc", "ozon", "wyciagarka", "lift", "swiatlo", "moto", "kolo"];
+// wersja C: miejsce w scenie warsztatu, które pokazuje kafelek (puste w panelu = wg ikony)
+const MIEJSCA = [
+  { id: "silnik", nazwa: "Pod maską" },
+  { id: "kola", nazwa: "Koła" },
+  { id: "zawieszenie", nazwa: "Zawieszenie i hamulce" },
+  { id: "klima", nazwa: "Klimatyzacja" },
+  { id: "offroad", nazwa: "Off-road 4x4" },
+  { id: "pomoc", nazwa: "Pomoc drogowa" },
+];
+const MIEJSCE_WG_IKONY = { kolo: "kola", geometria: "kola", amortyzator: "zawieszenie", hamulec: "zawieszenie",
+  klima: "klima", szczelnosc: "klima", ozon: "klima", "4x4": "offroad", wyciagarka: "offroad", lift: "offroad", swiatlo: "offroad",
+  laweta: "pomoc", moto: "pomoc" };
 const grupy = (oferta.uslugi || []).filter(u => u.tytul);
 const pakietyId = new Set((oferta.pakiety || []).map(p => p.id));
 const zabiegi = (oferta.zabiegi || []).filter(z => String(z.tytul || "").trim()).map((z, i) => {
@@ -486,7 +498,9 @@ const zabiegi = (oferta.zabiegi || []).filter(z => String(z.tytul || "").trim())
     pakiet: pakietyId.has(z.pakiet) ? z.pakiet : "",
     pomoc: (grupa.ikona === "laweta"),
   };
-});
+}).map(z => ({ ...z, miejsce: MIEJSCA.some(m => m.id === z.miejsce) ? z.miejsce : (MIEJSCE_WG_IKONY[z.ikona] || "silnik") }));
+const miejscaZabiegow = MIEJSCA.filter(m => zabiegi.some(z => z.miejsce === m.id))
+  .map(m => ({ ...m, ile: zabiegi.filter(z => z.miejsce === m.id).length }));
 const kategorieZabiegow = grupy.filter(g => zabiegi.some(z => z.kategoria === g.ikona))
   .map(g => ({ kat: g.ikona, nazwa: g.filtr || g.tytul, opis: g.opis || "", ile: zabiegi.filter(z => z.kategoria === g.ikona).length }));
 
@@ -521,6 +535,7 @@ const view = {
     // kafelki usług z okienkiem „na czym to polega” (wersja B); kategoria = ikona jednej z grup usług
     zabiegi: zabiegi,
     kategorie: kategorieZabiegow,
+    miejsca: miejscaZabiegow,       // wersja C: filtry wg miejsca w warsztacie
   },
   opinie: {
     ...opinie,

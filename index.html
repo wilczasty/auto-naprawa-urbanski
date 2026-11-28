@@ -1,7 +1,9 @@
 <!doctype html>
-<!-- SZABLON (wersja B – „offroad”): pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/.
-     Strona działa jak aplikacja: każdy <section data-view> to osobny ekran, przełączany menu (js/main.js → „widoki”).
-     Bez JavaScriptu ekrany po prostu stoją jeden pod drugim. -->
+<!-- SZABLON (wersja C – „Wejdź do warsztatu”): pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/.
+     Strona to jedna rysowana scena warsztatu (SVG). Każdy przedmiot jest linkiem (#uslugi, #rezerwacja…), który
+     otwiera z boku „szufladę” z treścią (js/main.js → „warsztat”). Bez JavaScriptu treść stoi po prostu pod sceną.
+     Pora dnia: w godzinach otwarcia warsztat jest jasny, po zamknięciu brama opada i świeci tylko kogut lawety
+     (podgląd: ?pora=noc / ?pora=dzien). -->
 <html lang="pl" class="no-js">
 <head>
   <meta charset="utf-8">
@@ -11,8 +13,8 @@
   <meta name="robots" content="noindex">
   {{/strona.pokazuj_w_google}}<title>{{strona.tytul_strony}}</title>
   <meta name="description" content="{{strona.opis_google}}">
-  <meta name="theme-color" content="#0d0d0e">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1e4532">
+  <meta name="color-scheme" content="light">
   {{#strona.adres?}}<link rel="canonical" href="{{strona.adres}}">
   <meta property="og:url" content="{{strona.adres}}">
   <meta property="og:image" content="{{strona.adres}}media/_podglad.jpg?v={{podglad_v}}">
@@ -32,125 +34,404 @@
   <link rel="stylesheet" href="css/fonty.css">
 </head>
 <body>
-<a class="skip-link" href="#tresc">Przejdź do treści</a>
+<a class="skip-link" href="#na-skroty">Przejdź do listy miejsc w warsztacie</a>
 
-<!-- ============ PANEL BOCZNY (komputer) / GÓRNY PASEK + DOLNE MENU (telefon) ============ -->
-<header class="rail" id="nav">
-  <a href="#start" class="rail__logo" aria-label="Auto-Naprawa Aleksander Urbański – start">
-    <span class="rail__badge" aria-hidden="true">AU</span>
-    <span class="rail__name">Auto-Naprawa<small>Aleksander Urbański</small></span>
+<!-- ============ SZYLD (górny pasek) ============ -->
+<header class="szyld">
+  <a href="#warsztat" class="szyld__logo" aria-label="Auto-Naprawa Aleksander Urbański – warsztat">
+    <span class="szyld__znak" aria-hidden="true">AU</span>
+    <span class="szyld__nazwa">Auto-Naprawa<small>Aleksander Urbański · Kolbudy</small></span>
   </a>
-
-  <nav class="rail__nav" id="menu" aria-label="Menu">
-    <a href="#start" data-nav="start"><svg aria-hidden="true"><use href="#ik-dom"/></svg><i>01</i><span>Start</span></a>
-    <a href="#uslugi" data-nav="uslugi"><svg aria-hidden="true"><use href="#ik-klucz"/></svg><i>02</i><span>Usługi</span></a>
-    <a href="#warsztat" data-nav="warsztat"><svg aria-hidden="true"><use href="#ik-warsztat"/></svg><i>03</i><span>Warsztat</span></a>
-    <a href="#rezerwacja" data-nav="rezerwacja"><svg aria-hidden="true"><use href="#ik-kalendarz"/></svg><i>04</i><span>Termin</span></a>
-    <a href="#kontakt" data-nav="kontakt"><svg aria-hidden="true"><use href="#ik-pin"/></svg><i>05</i><span>Kontakt</span></a>
-  </nav>
-
-  <div class="rail__bottom">
-    <p class="rail__status" data-otwarte hidden></p>
-    <a class="rail__sos" href="tel:{{strona.pomoc_drogowa.tel_link}}">
-      <span class="rail__sos-label"><span class="puls" aria-hidden="true"></span>Pomoc drogowa 24/7</span>
-      <b>{{strona.pomoc_drogowa.telefon}}</b>
-    </a>
-    <div class="rail__social social-icons" data-social></div>
-  </div>
-
-  <!-- telefon: przycisk SOS w górnym pasku -->
-  <a class="topsos" href="tel:{{strona.pomoc_drogowa.tel_link}}" aria-label="Pomoc drogowa 24/7: {{strona.pomoc_drogowa.telefon}}">
-    <svg aria-hidden="true"><use href="#ik-tel"/></svg><span>SOS 24/7</span>
+  <p class="szyld__status" data-otwarte hidden></p>
+  <a class="szyld__tel" href="tel:{{strona.kontakt.tel_link}}"><svg aria-hidden="true"><use href="#ik-tel"/></svg><span>{{strona.kontakt.telefon}}</span></a>
+  <a class="szyld__sos" href="tel:{{strona.pomoc_drogowa.tel_link}}" aria-label="Pomoc drogowa 24/7: {{strona.pomoc_drogowa.telefon}}">
+    <span class="puls" aria-hidden="true"></span><span>Pomoc 24/7</span>
   </a>
 </header>
 
-<main id="tresc" class="views" tabindex="-1">
+<main id="tresc">
 
-<!-- ============ 01 · START ============ -->
-<section class="view hero" id="start" data-view aria-label="Start">
-  {{#strona.hero.zdjecie?}}<picture class="hero__foto">
-    {{#strona.hero.srcset_webp?}}<source type="image/webp" srcset="{{strona.hero.srcset_webp}}" sizes="100vw">{{/strona.hero.srcset_webp?}}
-    <img src="{{strona.hero.zdjecie}}"{{#strona.hero.srcset?}} srcset="{{strona.hero.srcset}}" sizes="100vw"{{/strona.hero.srcset?}} alt="" fetchpriority="high">
-  </picture>{{/strona.hero.zdjecie?}}
-  <div class="hero__content">
-    <p class="hero__since"><span>Kolbudy</span><span>{{strona.hero.napis}}</span></p>
-    <h1>{{{strona.hero.tytul_html}}}</h1>
-    <p class="hero__lead">{{{strona.hero.opis_html}}}</p>
-    <div class="hero__cta">
-      <a href="#rezerwacja" class="btn">Umów wizytę <svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
-      <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
-    </div>
-    <p class="hero__open" data-otwarte hidden></p>
-  </div>
+<!-- ============ SCENA WARSZTATU ============
+     Układ współrzędnych 1600×900: ściana do y=600, dalej posadzka. Klikalne przedmioty to <a class="spot">,
+     w każdym: rysunek (.przedmiot), znacznik „+” (.znacznik) i podpis pokazywany po najechaniu (.etykieta).
+     data-miejsce = filtr usług w szufladzie (content/oferta.json → zabiegi → miejsce). -->
+<section class="scena" id="warsztat" aria-label="Warsztat – kliknij przedmiot, żeby zobaczyć szczegóły">
+  <div class="scena__przewijak" data-przewijak>
+  <div class="scena__plotno">
+  <svg class="scena__svg" viewBox="0 0 1600 900" role="group" aria-label="Rysunek warsztatu">
+    <defs>
+      <pattern id="wz-cegly" width="80" height="40" patternUnits="userSpaceOnUse">
+        <path d="M0 .5H80M0 20.5H80M.5 0V20M40.5 20V40" stroke="#000" stroke-opacity=".045" fill="none"/>
+      </pattern>
+      <pattern id="wz-pasy" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="9" height="18" class="f-pomarancz"/><rect x="9" width="9" height="18" class="f-ciemny"/>
+      </pattern>
+      <pattern id="wz-korek" width="9" height="9" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="3" r="1" fill="#7a4f27" fill-opacity=".35"/><circle cx="6.5" cy="7" r=".8" fill="#7a4f27" fill-opacity=".3"/>
+      </pattern>
+      <pattern id="wz-brama" width="40" height="22" patternUnits="userSpaceOnUse">
+        <rect width="40" height="22" class="f-brama"/><path d="M0 21H40" stroke="#000" stroke-opacity=".25" stroke-width="2"/><path d="M0 2H40" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+      </pattern>
+      <radialGradient id="gr-kogut"><stop offset="0" stop-color="#ffb35c" stop-opacity=".95"/><stop offset=".35" stop-color="#ff7a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gr-lampa"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gr-stozek" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c6" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c6" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gr-cien" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <clipPath id="clip-brama"><rect x="50" y="160" width="360" height="440"/></clipPath>
+      <filter id="fl-neon" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
 
-  <!-- grafika: terenówka z boku (rysunek liniowy), koła się kręcą, nadwozie lekko buja -->
-  <div class="hero__scena" aria-hidden="true">
-    <svg class="hero__auto" viewBox="0 0 620 300">
-      <g class="auto__nadwozie">
-        <circle cx="46" cy="142" r="32" class="l zapas"/><circle cx="46" cy="142" r="14" class="l"/>
-        <path class="l nad" d="M64 204 H78 A64 64 0 1 1 202 204 H388 A64 64 0 1 1 512 204 H566 V152 L552 134 L404 124 L356 74 H84 Q64 74 64 94 Z"/>
-        <path class="l" d="M98 88 H240 V124 H98 Z M254 88 H342 L370 124 H254 Z"/>
-        <path class="l" d="M247 88 V200 M374 128 V200 M284 140 h20 M398 140 h18"/>
-        <path class="akcent" d="M70 164 H384"/>
-        <path class="l" d="M92 62 H346 M112 62 V74 M228 62 V74 M330 62 V74"/>
-        <rect class="akcent-f" x="292" y="50" width="54" height="9" rx="2"/>
-        <path class="l" d="M418 150 V130 L372 74 V54 H388"/>
-        <path class="l" d="M566 168 H590 V200 H560 M578 168 V200"/>
-        <circle cx="556" cy="146" r="6" class="akcent-f"/>
-        <path class="l" d="M590 186 q12 0 12 10 q0 8 -8 8"/>
+    <!-- ===== tło: belka, ściana, lamperia, posadzka ===== -->
+    <g class="tlo" aria-hidden="true">
+      <rect y="40" width="1600" height="560" class="f-sciana"/>
+      <rect y="40" width="1600" height="560" fill="url(#wz-cegly)"/>
+      <rect y="452" width="1600" height="148" class="f-lamperia"/>
+      <rect y="444" width="1600" height="8" class="f-pomarancz"/>
+      <rect y="600" width="1600" height="300" class="f-posadzka"/>
+      <g class="posadzka__linie">
+        <path d="M800 600V900M533 600L-1 900M1067 600L1601 900M267 600L-800 900M1333 600L2400 900M0 690H1600M0 812H1600"/>
       </g>
-      <g class="kolo"><circle cx="140" cy="216" r="54" class="opona"/><circle cx="140" cy="216" r="47" class="bieznik"/><circle cx="140" cy="216" r="26" class="l"/><path class="l" d="M140 190 V242 M114 216 H166"/><circle cx="140" cy="216" r="6" class="akcent-f"/></g>
-      <g class="kolo"><circle cx="450" cy="216" r="54" class="opona"/><circle cx="450" cy="216" r="47" class="bieznik"/><circle cx="450" cy="216" r="26" class="l"/><path class="l" d="M450 190 V242 M424 216 H476"/><circle cx="450" cy="216" r="6" class="akcent-f"/></g>
-      <path class="grunt" d="M0 272 H620"/>
-    </svg>
-    <div class="hero__slad"></div>
-  </div>
+      <rect y="600" width="1600" height="40" fill="url(#gr-cien)"/>
+      <rect width="1600" height="42" class="f-belka"/>
+      <rect y="40" width="1600" height="6" fill="#000" fill-opacity=".18"/>
+    </g>
 
-  <!-- „deska rozdzielcza”: najważniejsze informacje w kafelkach -->
-  <div class="dash">
-    <a class="dash__item dash__item--sos" href="tel:{{strona.pomoc_drogowa.tel_link}}">
-      <span class="dash__label"><span class="puls" aria-hidden="true"></span>Pomoc drogowa · całą dobę</span>
-      <b>{{strona.pomoc_drogowa.telefon}}</b>
-      <span class="dash__note">{{strona.pomoc_drogowa.opis}}</span>
-    </a>
-    {{#godziny?}}<a class="dash__item" href="#kontakt">
-      <span class="dash__label">Godziny warsztatu</span>
-      <b data-dzis>Kolbudy</b>
-      <span class="dash__note">{{#godziny}}<span>{{dni_txt}}: {{godz_txt}}</span>{{/godziny}}</span>
-    </a>{{/godziny?}}
-    <a class="dash__item" href="#uslugi">
-      <span class="dash__label">Usługi</span>
-      <b>{{#oferta.kategorie}}<em>{{nazwa}}</em>{{/oferta.kategorie}}</b>
-      <span class="dash__note">Zobacz, na czym polega każda z nich →</span>
-    </a>
-  </div>
+    <!-- ===== szyld nad podnośnikiem (ozdoba) ===== -->
+    <g class="szyld-scena" aria-hidden="true">
+      <path d="M800 46V118M1100 46V118" class="l-cienka"/>
+      <rect x="712" y="118" width="476" height="112" rx="10" class="f-ciemny"/>
+      <rect x="722" y="128" width="456" height="92" rx="6" fill="none" class="s-krem" stroke-width="2.5"/>
+      <text x="950" y="176" text-anchor="middle" class="t-skrypt">Auto-Naprawa</text>
+      <text x="950" y="212" text-anchor="middle" class="t-szyld">A. URBAŃSKI · KOLBUDY · OD {{o_firmie.rok}}</text>
+    </g>
 
-  <!-- aktualności (content/wydarzenia/) – pokazują się tylko, gdy są aktualne wpisy -->
-  <div class="news" id="aktualnosci" hidden>
-    <h2 class="news__title">{{teksty.wydarzenia_naglowek}}</h2>
-    <div class="events__list" id="events-list"></div>
+    <!-- ===== lampy wiszące ===== -->
+    <g class="lampy" aria-hidden="true">
+      <path d="M560 42V84M1340 42V70" class="l-cienka"/>
+      <path d="M534 84H586L600 108H520Z" class="f-ciemny"/><circle cx="560" cy="112" r="8" class="lampa__zarowka"/>
+      <path d="M1314 70H1366L1380 94H1300Z" class="f-ciemny"/><circle cx="1340" cy="98" r="7" class="lampa__zarowka lampa__zarowka--zgaszona"/>
+    </g>
+
+    <!-- ===== BRAMA + LAWETA (pomoc drogowa) ===== -->
+    <a href="#pomoc" class="spot" data-spot="pomoc" aria-label="Pomoc drogowa 24/7 – laweta">
+      <title>Pomoc drogowa 24/7</title>
+      <g class="przedmiot">
+        <rect x="30" y="140" width="400" height="460" class="f-ciemny"/>
+        <g clip-path="url(#clip-brama)">
+          <rect x="50" y="160" width="360" height="440" class="f-niebo"/>
+          <circle cx="330" cy="225" r="26" class="slonce"/>
+          <g class="gwiazdy"><circle cx="90" cy="190" r="1.6"/><circle cx="160" cy="230" r="1.2"/><circle cx="240" cy="185" r="1.4"/><circle cx="380" cy="260" r="1.2"/><circle cx="120" cy="290" r="1"/></g>
+          <path d="M50 430 Q120 360 200 405 T340 380 T410 395 V520 H50Z" class="f-wzgorza"/>
+          <path d="M70 440l14-46 14 46zM300 420l16-54 16 54zM350 430l12-40 12 40z" class="f-drzewa"/>
+          <rect x="50" y="520" width="360" height="80" class="f-droga"/>
+          <path d="M60 572H110M150 572H200M240 572H290M330 572H380" stroke="#f3ead7" stroke-width="4" stroke-opacity=".7"/>
+          <!-- laweta -->
+          <g class="laweta">
+            <rect x="74" y="544" width="330" height="16" class="f-ciemny"/>
+            <path d="M172 540 L188 500 H404 V528 H190 Z" class="f-krem"/>
+            <path d="M188 507 H404" stroke-width="6" class="s-pomarancz"/>
+            <path d="M70 562 V505 Q70 494 82 494 H108 L128 454 H178 V562 Z" class="f-krem"/>
+            <path d="M116 498 L133 464 H170 V498 Z" class="f-szyba"/>
+            <rect x="70" y="522" width="108" height="8" class="f-pomarancz"/>
+            <text x="150" y="515" text-anchor="middle" class="t-mini">24/7</text>
+            <g class="kolo-l"><circle cx="112" cy="566" r="22"/><circle cx="112" cy="566" r="9" class="f-krem"/></g>
+            <g class="kolo-l"><circle cx="318" cy="566" r="22"/><circle cx="318" cy="566" r="9" class="f-krem"/></g>
+            <g class="kolo-l"><circle cx="368" cy="566" r="22"/><circle cx="368" cy="566" r="9" class="f-krem"/></g>
+            <rect x="136" y="444" width="34" height="11" rx="4" class="kogut"/>
+          </g>
+        </g>
+        <!-- roleta: w dzień zwinięta pod skrzynką, w nocy opuszczona (okienka na wysokości koguta) -->
+        <g clip-path="url(#clip-brama)">
+          <g class="roleta">
+            <rect x="50" y="160" width="360" height="440" fill="url(#wz-brama)"/>
+            <g class="roleta__okna"><rect x="70" y="430" width="56" height="22" rx="2"/><rect x="138" y="430" width="56" height="22" rx="2"/><rect x="206" y="430" width="56" height="22" rx="2"/><rect x="274" y="430" width="56" height="22" rx="2"/><rect x="342" y="430" width="48" height="22" rx="2"/></g>
+            <rect x="50" y="588" width="360" height="12" class="f-ciemny"/>
+            <rect x="215" y="572" width="30" height="8" rx="3" class="f-krem"/>
+          </g>
+        </g>
+        <rect x="30" y="160" width="18" height="440" fill="url(#wz-pasy)"/>
+        <rect x="412" y="160" width="18" height="440" fill="url(#wz-pasy)"/>
+        <rect x="36" y="134" width="388" height="28" rx="3" class="f-belka"/>
+        <!-- neon nad bramą -->
+        <rect x="64" y="60" width="332" height="62" rx="10" class="f-ciemny"/>
+        <text x="230" y="101" text-anchor="middle" class="neon">POMOC DROGOWA 24/7</text>
+      </g>
+      <g class="znacznik" transform="translate(230 300)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(230 262)"><rect/><text>Pomoc drogowa 24/7</text></g>
+    </a>
+
+    <!-- ===== TABLICA KORKOWA (opinie) ===== -->
+    <a href="#opinie" class="spot" data-spot="opinie" aria-label="Opinie klientów">
+      <title>Opinie klientów</title>
+      <g class="przedmiot">
+        <rect x="452" y="160" width="176" height="146" rx="4" class="f-drewno"/>
+        <rect x="462" y="170" width="156" height="126" fill="#c99a63"/>
+        <rect x="462" y="170" width="156" height="126" fill="url(#wz-korek)"/>
+        <g class="kartka" transform="rotate(-6 500 205)"><rect x="474" y="182" width="58" height="50"/><text x="503" y="198" text-anchor="middle" class="t-gwiazdki">★★★★★</text><path d="M482 208H524M482 216H518M482 224H510"/></g>
+        <g class="kartka kartka--zolta" transform="rotate(5 575 210)"><rect x="548" y="186" width="56" height="52"/><text x="576" y="202" text-anchor="middle" class="t-gwiazdki">★★★★★</text><path d="M556 212H596M556 220H590M556 228H580"/></g>
+        <g class="kartka" transform="rotate(3 530 262)"><rect x="502" y="242" width="62" height="44"/><text x="533" y="258" text-anchor="middle" class="t-gwiazdki">★★★★☆</text><path d="M510 268H556M510 276H544"/></g>
+        <circle cx="503" cy="186" r="4" class="pinezka"/><circle cx="576" cy="190" r="4" class="pinezka"/><circle cx="533" cy="246" r="4" class="pinezka"/>
+      </g>
+      <g class="znacznik" transform="translate(600 286)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(540 146)"><rect/><text>Opinie klientów</text></g>
+    </a>
+
+    <!-- ===== TELEFON NA ŚCIANIE (kontakt) ===== -->
+    <a href="#kontakt" class="spot" data-spot="kontakt" aria-label="Kontakt – telefon i formularz">
+      <title>Kontakt</title>
+      <g class="przedmiot">
+        <rect x="508" y="330" width="70" height="100" rx="12" class="f-telefon"/>
+        <circle cx="543" cy="388" r="22" class="f-krem"/>
+        <g class="tarcza"><circle cx="543" cy="374" r="3.2"/><circle cx="554" cy="378" r="3.2"/><circle cx="558" cy="389" r="3.2"/><circle cx="553" cy="399" r="3.2"/><circle cx="532" cy="378" r="3.2"/><circle cx="528" cy="389" r="3.2"/><circle cx="533" cy="399" r="3.2"/></g>
+        <circle cx="543" cy="388" r="6" class="f-telefon"/>
+        <path d="M490 334 q-8 0 -8 10 v52 q0 10 8 10 h8 v-72z" class="f-telefon"/>
+        <path d="M486 406 c-6 6 6 10 0 16 s6 10 0 16 s6 10 0 16 c-4 4 10 4 22 -8" class="przewod"/>
+      </g>
+      <g class="znacznik" transform="translate(588 420)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(540 318)"><rect/><text>Kontakt</text></g>
+    </a>
+
+    <!-- ===== ZEGAR (godziny otwarcia) ===== -->
+    <a href="#godziny" class="spot" data-spot="godziny" aria-label="Godziny otwarcia">
+      <title>Godziny otwarcia</title>
+      <g class="przedmiot">
+        <circle cx="1330" cy="178" r="46" class="f-ciemny"/>
+        <circle cx="1330" cy="178" r="38" class="f-krem"/>
+        <path d="M1330 144v7M1330 205v7M1296 178h7M1357 178h7M1347 149l-3 5M1313 149l3 5M1347 207l-3-5M1313 207l3-5M1359 161l-5 3M1301 161l5 3M1359 195l-5-3M1301 195l5-3" class="wskazowki-podzialka"/>
+        <g class="zegar__h" data-zegar="h"><path d="M1330 178V156" class="wskazowka" stroke-width="5"/></g>
+        <g class="zegar__m" data-zegar="m"><path d="M1330 178V148" class="wskazowka" stroke-width="3.5"/></g>
+        <circle cx="1330" cy="178" r="4" class="f-pomarancz"/>
+      </g>
+      <g class="znacznik" transform="translate(1370 214)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1330 116)"><rect/><text>Godziny otwarcia</text></g>
+    </a>
+
+    <!-- ===== KALENDARZ (rezerwacja) ===== -->
+    <a href="#rezerwacja" class="spot" data-spot="rezerwacja" aria-label="Umów wizytę – kalendarz rezerwacji">
+      <title>Umów wizytę</title>
+      <g class="przedmiot">
+        <circle cx="1340" cy="246" r="3" class="f-ciemny"/>
+        <path d="M1340 246 L1302 262 M1340 246 L1378 262" class="l-cienka"/>
+        <rect x="1288" y="260" width="104" height="132" rx="3" class="f-kartka"/>
+        <rect x="1288" y="260" width="104" height="30" rx="3" class="f-pomarancz"/>
+        <text x="1340" y="281" text-anchor="middle" class="t-kal-mies" data-kal="mies">KALENDARZ</text>
+        <text x="1340" y="335" text-anchor="middle" class="t-kal-dzien" data-kal="dzien">28</text>
+        <g class="kal-kratki"><path d="M1298 350h84M1298 362h84M1298 374h84M1310 344v38M1322 344v38M1334 344v38M1346 344v38M1358 344v38M1370 344v38"/></g>
+        <circle cx="1352" cy="368" r="8" class="kolko-dlugopis"/>
+      </g>
+      <g class="znacznik" transform="translate(1392 380)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1340 236)"><rect/><text>Umów wizytę</text></g>
+    </a>
+
+    <!-- ===== ZDJĘCIE W RAMCE (o firmie) ===== -->
+    <a href="#o-firmie" class="spot" data-spot="o-firmie" aria-label="O warsztacie – od {{o_firmie.rok}} roku">
+      <title>O warsztacie</title>
+      <g class="przedmiot">
+        <rect x="1426" y="196" width="150" height="128" rx="3" class="f-drewno"/>
+        <rect x="1438" y="208" width="126" height="104" class="f-sepia"/>
+        <path d="M1452 284 V268 Q1452 262 1460 262 H1476 L1488 246 H1524 L1536 262 H1546 Q1552 262 1552 270 V284Z" class="f-sepia-ciemna"/>
+        <circle cx="1472" cy="286" r="9" class="f-sepia-ciemna"/><circle cx="1532" cy="286" r="9" class="f-sepia-ciemna"/>
+        <path d="M1444 296 H1558" class="s-sepia" stroke-width="2"/>
+        <text x="1501" y="232" text-anchor="middle" class="t-sepia">OD {{o_firmie.rok}}</text>
+      </g>
+      <g class="znacznik" transform="translate(1576 312)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1501 182)"><rect/><text>O warsztacie</text></g>
+    </a>
+
+    <!-- ===== PODNOŚNIK: słupki i ramiona (tło dla auta) ===== -->
+    <g class="podnosnik" aria-hidden="true">
+      <rect x="628" y="296" width="32" height="470" class="f-slup"/><rect x="1240" y="296" width="32" height="470" class="f-slup"/>
+      <rect x="634" y="296" width="6" height="470" fill="#fff" fill-opacity=".12"/><rect x="1246" y="296" width="6" height="470" fill="#fff" fill-opacity=".12"/>
+      <rect x="616" y="764" width="56" height="12" class="f-ciemny"/><rect x="1228" y="764" width="56" height="12" class="f-ciemny"/>
+      <rect x="628" y="296" width="32" height="18" fill="url(#wz-pasy)"/><rect x="1240" y="296" width="32" height="18" fill="url(#wz-pasy)"/>
+      <path d="M644 664 H770 M1256 664 H1100" stroke-width="10" class="s-ciemny"/>
+      <rect x="626" y="652" width="36" height="24" rx="3" class="f-pomarancz"/><rect x="1238" y="652" width="36" height="24" rx="3" class="f-pomarancz"/>
+    </g>
+    <g class="tlo" aria-hidden="true">
+      <ellipse cx="950" cy="800" rx="330" ry="22" fill="#000" fill-opacity=".12"/>
+      <ellipse cx="790" cy="776" rx="46" ry="10" class="plama"/>
+    </g>
+
+    <!-- ===== AUTO na podnośniku (terenówka bokiem, przód w lewo) ===== -->
+    <g class="auto" aria-hidden="true">
+      <!-- nadwozie -->
+      <path d="M700 650 V596 Q700 566 728 562 L862 556 L902 470 H1196 Q1210 470 1210 486 V650 H1168 A58 58 0 0 0 1052 650 H838 A58 58 0 0 0 722 650 Z" class="f-auto"/>
+      <path d="M902 470 H1196 Q1210 470 1210 486 V500 H890 Z" class="f-krem"/>
+      <path d="M700 606 H1210" stroke-width="10" class="s-krem"/>
+      <path d="M912 482 H1008 V552 H880 Z" class="f-szyba"/><path d="M1020 482 H1196 V552 H1020 Z" class="f-szyba"/>
+      <path d="M1014 476 V650 M1150 556 V650" class="l-auto"/>
+      <rect x="980" y="566" width="22" height="6" rx="2" class="f-ciemny"/><rect x="1116" y="566" width="22" height="6" rx="2" class="f-ciemny"/>
+      <path d="M884 520 h-14 v18 h10" class="l-auto"/>
+      <!-- tylne koło -->
+      <g class="kolo-auto"><circle cx="1110" cy="652" r="52"/><circle cx="1110" cy="652" r="26" class="felga"/><circle cx="1110" cy="652" r="8" class="f-ciemny"/></g>
+      <path d="M1210 520 a10 10 0 0 1 10 10 v80 a10 10 0 0 1 -10 10" class="f-ciemny"/>
+      <!-- nadkole z przodu (koło zdjęte) -->
+      <path d="M722 650 A58 58 0 0 1 838 650 Z" class="f-nadkole"/>
+    </g>
+
+    <!-- ===== SILNIK pod otwartą maską ===== -->
+    <a href="#uslugi" class="spot" data-spot="silnik" data-miejsce="silnik" aria-label="Pod maską: diagnostyka, olej, rozrząd, sprzęgło">
+      <title>Pod maską</title>
+      <g class="przedmiot">
+        <rect x="736" y="526" width="104" height="34" rx="5" class="f-silnik"/>
+        <rect x="744" y="516" width="88" height="14" rx="4" class="f-pomarancz"/>
+        <ellipse cx="788" cy="512" rx="30" ry="9" class="f-ciemny"/>
+        <path d="M818 522 q20 -18 36 0" stroke-width="7" class="s-ciemny" fill="none"/>
+        <circle cx="750" cy="546" r="9" class="f-krem"/><circle cx="824" cy="546" r="7" class="f-krem"/>
+        <!-- otwarta maska + podpórka -->
+        <path d="M862 556 L770 424 L760 430 L850 560 Z" class="f-auto"/>
+        <path d="M716 564 L776 462" stroke-width="3" class="s-ciemny"/>
+        <path d="M728 562 L862 556" stroke-width="4" class="s-ciemny"/>
+      </g>
+      <g class="znacznik" transform="translate(790 488)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(790 410)"><rect/><text>Pod maską</text></g>
+    </a>
+
+    <!-- ===== ZDERZAK Z WYCIĄGARKĄ + BELKA LED + SNORKEL (off-road) ===== -->
+    <a href="#uslugi" class="spot" data-spot="offroad" data-miejsce="offroad" aria-label="Off-road 4x4: wyciągarki, lift, oświetlenie">
+      <title>Off-road 4x4</title>
+      <g class="przedmiot">
+        <rect x="676" y="606" width="34" height="40" rx="4" class="f-ciemny"/>
+        <rect x="664" y="616" width="22" height="22" rx="5" class="f-silnik"/>
+        <path d="M664 640 q-10 8 0 16" stroke-width="4" class="s-krem" fill="none"/>
+        <rect x="930" y="454" width="250" height="12" rx="4" class="f-ciemny"/>
+        <g class="led"><circle cx="958" cy="460" r="4"/><circle cx="998" cy="460" r="4"/><circle cx="1038" cy="460" r="4"/><circle cx="1078" cy="460" r="4"/><circle cx="1118" cy="460" r="4"/><circle cx="1158" cy="460" r="4"/></g>
+        <path d="M872 576 V520 L902 470 V452" stroke-width="10" class="s-ciemny" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="znacznik" transform="translate(1056 440)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1056 404)"><rect/><text>Off-road 4x4</text></g>
+    </a>
+
+    <!-- ===== ZDJĘTE KOŁO oparte o słupek + piasta z tarczą (koła) ===== -->
+    <a href="#uslugi" class="spot" data-spot="kola" data-miejsce="kola" aria-label="Koła: wymiana kół i opon, geometria">
+      <title>Koła</title>
+      <g class="przedmiot">
+        <circle cx="780" cy="650" r="30" class="f-tarcza"/><circle cx="780" cy="650" r="10" class="f-ciemny"/>
+        <path d="M800 624 a32 32 0 0 1 12 20 l-12 4 a20 20 0 0 0 -8 -14 z" class="f-pomarancz"/>
+        <g transform="rotate(-8 590 724)">
+          <ellipse cx="590" cy="724" rx="40" ry="56" class="opona"/>
+          <ellipse cx="590" cy="724" rx="32" ry="46" class="bieznik-kolo"/>
+          <ellipse cx="594" cy="724" rx="19" ry="27" class="felga"/>
+          <ellipse cx="596" cy="724" rx="6" ry="8" class="f-ciemny"/>
+        </g>
+      </g>
+      <g class="znacznik" transform="translate(590 724)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(600 646)"><rect/><text>Koła</text></g>
+    </a>
+
+    <!-- ===== AMORTYZATOR I TARCZA NA PODŁODZE (zawieszenie i hamulce) ===== -->
+    <a href="#uslugi" class="spot" data-spot="zawieszenie" data-miejsce="zawieszenie" aria-label="Zawieszenie i hamulce">
+      <title>Zawieszenie i hamulce</title>
+      <g class="przedmiot">
+        <g transform="rotate(-4 950 790)">
+          <rect x="880" y="782" width="120" height="16" rx="4" class="f-ciemny"/>
+          <rect x="1000" y="786" width="34" height="8" class="f-tarcza"/>
+          <path d="M896 776 l8 28 l8 -28 l8 28 l8 -28 l8 28 l8 -28 l8 28 l8 -28 l8 28 l8 -28" class="sprezyna"/>
+        </g>
+        <ellipse cx="1092" cy="806" rx="38" ry="12" class="f-tarcza"/><ellipse cx="1092" cy="803" rx="13" ry="4" class="f-ciemny"/>
+        <path d="M1060 830 l40 -6 l2 6 l-40 6z" class="f-krem"/>
+      </g>
+      <g class="znacznik" transform="translate(990 760)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(990 722)"><rect/><text>Zawieszenie i hamulce</text></g>
+    </a>
+
+    <!-- ===== WÓZEK NARZĘDZIOWY (wszystkie usługi) ===== -->
+    <a href="#uslugi" class="spot" data-spot="narzedzia" data-miejsce="" aria-label="Wszystkie naprawy i usługi">
+      <title>Wszystkie usługi</title>
+      <g class="przedmiot">
+        <rect x="1298" y="606" width="136" height="170" rx="6" class="f-wozek"/>
+        <rect x="1292" y="596" width="148" height="16" rx="4" class="f-ciemny"/>
+        <path d="M1308 640H1424M1308 676H1424M1308 712H1424M1308 744H1424" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+        <path d="M1350 626H1382M1350 660H1382M1350 696H1382M1350 730H1382" stroke-width="5" class="s-krem" stroke-linecap="round"/>
+        <circle cx="1314" cy="788" r="10" class="f-ciemny"/><circle cx="1418" cy="788" r="10" class="f-ciemny"/>
+        <!-- klucz płaski na wierzchu -->
+        <g transform="rotate(-12 1366 586)"><path d="M1320 582 H1404" stroke-width="9" class="s-tarcza" stroke-linecap="round"/><path d="M1404 572 a12 12 0 1 1 0 22 l-6 -6 v-10 z" class="f-tarcza"/><circle cx="1318" cy="583" r="10" class="f-tarcza"/></g>
+      </g>
+      <g class="znacznik" transform="translate(1366 690)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1366 552)"><rect/><text>Wszystkie usługi</text></g>
+    </a>
+
+    <!-- ===== STACJA KLIMATYZACJI (klima) ===== -->
+    <a href="#uslugi" class="spot" data-spot="klima" data-miejsce="klima" aria-label="Serwis klimatyzacji">
+      <title>Klimatyzacja</title>
+      <g class="przedmiot">
+        <rect x="1462" y="560" width="112" height="216" rx="10" class="f-mieta"/>
+        <rect x="1474" y="574" width="88" height="54" rx="5" class="f-ciemny"/>
+        <circle cx="1496" cy="601" r="15" class="f-krem"/><circle cx="1540" cy="601" r="15" class="f-krem"/>
+        <path d="M1496 601l7-8M1540 601l-6-9" stroke-width="2.5" class="s-ciemny"/>
+        <text x="1518" y="664" text-anchor="middle" class="t-ac">A/C</text>
+        <path d="M1476 690 c-40 30 -20 80 -60 92" stroke-width="7" class="s-pomarancz" fill="none" stroke-linecap="round"/>
+        <path d="M1494 690 c-30 40 -6 70 -44 96" stroke-width="7" class="s-ciemny" fill="none" stroke-linecap="round"/>
+        <circle cx="1476" cy="788" r="10" class="f-ciemny"/><circle cx="1560" cy="788" r="10" class="f-ciemny"/>
+      </g>
+      <g class="znacznik" transform="translate(1518 720)"><circle r="16"/><path d="M-6 0H6M0-6V6"/></g>
+      <g class="etykieta" transform="translate(1518 540)"><rect/><text>Klimatyzacja</text></g>
+    </a>
+
+    <!-- ===== NOC: to, co świeci (reszta sceny jest przyciemniana w CSS) ===== -->
+    <g class="swiatla" aria-hidden="true">
+      <path d="M548 116 H572 L720 800 H400 Z" fill="url(#gr-stozek)" class="swiatla__stozek"/>
+      <circle cx="560" cy="112" r="34" fill="url(#gr-lampa)" class="swiatla__lampa"/>
+      <circle cx="153" cy="440" r="110" fill="url(#gr-kogut)" class="swiatla__kogut"/>
+      <text x="230" y="101" text-anchor="middle" class="neon neon--noc" filter="url(#fl-neon)">POMOC DROGOWA 24/7</text>
+    </g>
+  </svg>
+  <!-- miejsce na śnieg (tryb świąteczny, js/swieta.js) – tylko za bramą -->
+  <div class="hero scena__snieg"></div>
   </div>
-  <a class="next" href="#uslugi">Dalej: <b>Usługi</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
+  </div>
+  <p class="scena__podpowiedz" data-podpowiedz><span class="puls" aria-hidden="true"></span><span class="tylko-mysz">Kliknij przedmiot w warsztacie – każdy coś otwiera</span><span class="tylko-dotyk">Przesuń w bok i dotknij przedmiotu</span></p>
 </section>
 
-<!-- ============ 02 · USŁUGI (kafelki + okienka „na czym to polega”) ============ -->
-<section class="view" id="uslugi" data-view aria-labelledby="uslugi-h">
-  <header class="view__head">
-    <p class="eyebrow"><i>02</i> Usługi</p>
-    <h2 id="uslugi-h">{{teksty.oferta_naglowek}}</h2>
-    <p class="view__sub">{{oferta.podtytul}} Kliknij kafelek, żeby zobaczyć, na czym polega usługa.</p>
+<!-- ============ NA SKRÓTY: te same miejsca co w scenie, zwykłą listą (telefon, klawiatura, czytniki ekranu) ============ -->
+<section class="skroty" id="na-skroty" aria-labelledby="skroty-h">
+  <div class="skroty__intro">
+    <p class="skroty__since">Kolbudy · {{strona.hero.napis}}</p>
+    <h1 id="skroty-h">{{strona.hero.tytul}}</h1>
+    <p class="skroty__lead">{{{strona.hero.opis_html}}}</p>
+    <p class="skroty__open" data-otwarte hidden></p>
+  </div>
+  <nav class="miejsca" aria-label="Miejsca w warsztacie">
+    <a href="#uslugi" data-miejsce="silnik"><svg aria-hidden="true"><use href="#ik-rozrzad"/></svg><b>Pod maską</b><span>diagnostyka, olej, rozrząd</span></a>
+    <a href="#uslugi" data-miejsce="kola"><svg aria-hidden="true"><use href="#ik-kolo"/></svg><b>Koła</b><span>wymiana, geometria</span></a>
+    <a href="#uslugi" data-miejsce="zawieszenie"><svg aria-hidden="true"><use href="#ik-amortyzator"/></svg><b>Zawieszenie</b><span>i hamulce</span></a>
+    <a href="#uslugi" data-miejsce="klima"><svg aria-hidden="true"><use href="#ik-klima"/></svg><b>Klimatyzacja</b><span>serwis, ozonowanie</span></a>
+    <a href="#uslugi" data-miejsce="offroad"><svg aria-hidden="true"><use href="#ik-4x4"/></svg><b>Off-road 4x4</b><span>wyciągarki, lift</span></a>
+    <a href="#uslugi" data-miejsce=""><svg aria-hidden="true"><use href="#ik-klucz"/></svg><b>Wszystkie usługi</b><span>pełna lista</span></a>
+    <a href="#rezerwacja"><svg aria-hidden="true"><use href="#ik-kalendarz"/></svg><b>Umów wizytę</b><span>kalendarz online</span></a>
+    <a href="#pomoc" class="miejsca__sos"><svg aria-hidden="true"><use href="#ik-laweta"/></svg><b>Pomoc drogowa</b><span>całą dobę</span></a>
+    <a href="#opinie"><svg aria-hidden="true"><use href="#ik-gwiazda"/></svg><b>Opinie</b><span>co mówią klienci</span></a>
+    <a href="#godziny"><svg aria-hidden="true"><use href="#ik-zegar"/></svg><b>Godziny</b><span>kiedy otwarte</span></a>
+    <a href="#kontakt"><svg aria-hidden="true"><use href="#ik-tel"/></svg><b>Kontakt</b><span>telefon, mapa, formularz</span></a>
+    <a href="#o-firmie"><svg aria-hidden="true"><use href="#ik-warsztat"/></svg><b>O warsztacie</b><span>od {{o_firmie.rok}} roku</span></a>
+  </nav>
+</section>
+
+<!-- ============ SZUFLADA: treść wysuwana z boku (jeden panel naraz) ============ -->
+<aside class="szuflada" id="szuflada" aria-label="Szczegóły">
+  <div class="szuflada__pasek">
+    <p class="szuflada__gdzie"><a href="#warsztat">Warsztat</a> <span aria-hidden="true">›</span> <b data-gdzie></b></p>
+    <a class="szuflada__zamknij" href="#warsztat" aria-label="Zamknij i wróć do warsztatu">×</a>
+  </div>
+  <div class="szuflada__tresc" data-szuflada-tresc>
+
+<!-- ===== USŁUGI ===== -->
+<section class="panel" id="uslugi" data-panel data-tytul="Usługi" aria-labelledby="uslugi-h">
+  <header class="panel__head">
+    <p class="eyebrow">Usługi</p>
+    <h2 id="uslugi-h" data-uslugi-tytul="{{teksty.oferta_naglowek}}">{{teksty.oferta_naglowek}}</h2>
+    <p class="panel__sub">{{oferta.podtytul}} Kliknij kafelek, żeby zobaczyć, na czym polega usługa.</p>
   </header>
 
-  <div class="chips" role="group" aria-label="Pokaż usługi z grupy" data-chips>
-    <button type="button" aria-pressed="true" data-kat="all">Wszystkie</button>
-    {{#oferta.kategorie}}<button type="button" aria-pressed="false" data-kat="{{kat}}">{{nazwa}} <small>{{ile}}</small></button>
-    {{/oferta.kategorie}}</div>
+  <div class="chips" role="group" aria-label="Pokaż usługi z miejsca w warsztacie" data-chips>
+    <button type="button" aria-pressed="true" data-miejsce="">Wszystkie</button>
+    {{#oferta.miejsca}}<button type="button" aria-pressed="false" data-miejsce="{{id}}">{{nazwa}} <small>{{ile}}</small></button>
+    {{/oferta.miejsca}}</div>
 
   <ul class="tiles" data-tiles>
     {{#oferta.zabiegi}}
-    <li class="tile" data-kat="{{kategoria}}">
+    <li class="tile" data-miejsce="{{miejsce}}">
       <button type="button" class="tile__btn" data-pop="{{id}}" aria-haspopup="dialog">
-        <span class="tile__top"><svg class="tile__icon" aria-hidden="true"><use href="#ik-{{ikona}}"/></svg><span class="tile__nr">{{nr}}</span></span>
+        <svg class="tile__icon" aria-hidden="true"><use href="#ik-{{ikona}}"/></svg>
         <span class="tile__kat">{{kategoria_nazwa}}</span>
         <span class="tile__title">{{tytul}}</span>
         {{#krotko}}<span class="tile__txt">{{krotko}}</span>{{/krotko}}
@@ -186,7 +467,7 @@
 
   <div class="callout">
     <p><b>Nie widzisz swojej usterki?</b> Zadzwoń – powiemy od razu, czy pomożemy.</p>
-    <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
+    <a href="tel:{{strona.kontakt.tel_link}}" class="btn btn--ghost btn--small"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.kontakt.telefon}}</a>
   </div>
 
   {{#oferta.faq?}}<div class="faq">
@@ -198,12 +479,135 @@
     </details>
     {{/oferta.faq}}
   </div>{{/oferta.faq?}}
-  <a class="next" href="#warsztat">Dalej: <b>Warsztat i opinie</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ 03 · WARSZTAT: o firmie, opinie, galeria ============ -->
-<section class="view" id="warsztat" data-view aria-labelledby="warsztat-h">
-  <div class="about" id="o-firmie">
+<!-- ===== TERMIN (własny kalendarz: js/rezerwacje.js + rezerwacje/Kod.gs) ===== -->
+<section class="panel" id="rezerwacja" data-panel data-tytul="Umów wizytę" aria-labelledby="rezerwacja-h">
+  <header class="panel__head">
+    <p class="eyebrow">Kalendarz na ścianie</p>
+    <h2 id="rezerwacja-h">{{teksty.rezerwacja_naglowek}}</h2>
+    <p class="panel__sub">{{teksty.rezerwacja_podtytul}}</p>
+  </header>
+  <ol class="steps">
+    {{#teksty.kroki}}<li><span>{{nr}}</span>{{tekst}}</li>
+    {{/teksty.kroki}}</ol>
+  <div class="booking__frame" id="booking"></div>
+</section>
+
+<!-- ===== POMOC DROGOWA ===== -->
+<section class="panel panel--sos" id="pomoc" data-panel data-tytul="Pomoc drogowa" aria-labelledby="pomoc-h">
+  <header class="panel__head">
+    <p class="eyebrow">Laweta za bramą</p>
+    <h2 id="pomoc-h">Pomoc drogowa 24/7</h2>
+    <p class="panel__sub">{{strona.pomoc_drogowa.opis}}</p>
+  </header>
+  <a class="sos" href="tel:{{strona.pomoc_drogowa.tel_link}}">
+    <span class="sos__label"><span class="puls" aria-hidden="true"></span>Dzwoń – całą dobę, 7 dni w tygodniu</span>
+    <b>{{strona.pomoc_drogowa.telefon}}</b>
+  </a>
+  <ol class="sos__kroki">
+    <li><b>Zadbaj o bezpieczeństwo.</b> Światła awaryjne, kamizelka, trójkąt – i wszyscy za barierkę.</li>
+    <li><b>Zadzwoń i powiedz, gdzie jesteś.</b> Wystarczy nazwa drogi albo pinezka z telefonu.</li>
+    <li><b>Przyjedziemy z lawetą</b> i zabierzemy auto albo motocykl do warsztatu lub pod wskazany adres.</li>
+  </ol>
+  <p class="sos__wiecej"><a href="#uslugi" data-miejsce="pomoc">Na czym polega holowanie samochodów i motocykli ›</a></p>
+</section>
+
+<!-- ===== OPINIE (tablica korkowa) ===== -->
+<section class="panel" id="opinie" data-panel data-tytul="Opinie" aria-labelledby="opinie-h">
+  <header class="panel__head reviews__head">
+    <div>
+      <p class="eyebrow">Opinie z Google</p>
+      <h2 id="opinie-h">{{opinie.naglowek}}</h2>
+    </div>
+    {{#opinie.ocena?}}<p class="reviews__score"><b>{{opinie.ocena}}</b><span class="stars" style="--ocena: {{opinie.ocena_num}}" aria-label="średnia ocena {{opinie.ocena}} na 5"></span>{{#opinie.liczba_opinii?}}<small>{{opinie.liczba_opinii}} opinii w Google</small>{{/opinie.liczba_opinii?}}</p>{{/opinie.ocena?}}
+  </header>
+  {{#opinie.pokazuj}}
+  {{#opinie.sa_przyklady}}<p class="reviews__demo">Na razie przykładowe opinie – podmienimy je na prawdziwe z profilu Google warsztatu.</p>{{/opinie.sa_przyklady}}
+  <div class="slider" data-slider aria-roledescription="karuzela" aria-label="Opinie klientów">
+    <div class="slider__track" tabindex="0">
+      {{#opinie.lista}}
+      <figure class="review" aria-roledescription="slajd">
+        <span class="stars" style="--ocena: {{gwiazdki}}" aria-label="{{gwiazdki}} na 5 gwiazdek"></span>
+        <blockquote>{{tekst}}</blockquote>
+        <figcaption><span class="review__avatar" aria-hidden="true">{{inicjal}}</span><span><b>{{autor}}</b>{{#kiedy}}<small>{{kiedy}}</small>{{/kiedy}}</span>{{#przyklad}}<em class="review__tag">przykład</em>{{/przyklad}}</figcaption>
+      </figure>
+      {{/opinie.lista}}
+    </div>
+    <div class="slider__controls">
+      <button type="button" class="slider__btn" data-dir="-1" aria-label="Poprzednia opinia">‹</button>
+      <div class="slider__dots" role="group" aria-label="Wybierz opinię"></div>
+      <button type="button" class="slider__btn" data-dir="1" aria-label="Następna opinia">›</button>
+    </div>
+  </div>
+  {{/opinie.pokazuj}}{{^opinie.pokazuj}}<p class="panel__sub">Opinie klientów znajdziesz w Google – wkrótce przypniemy je też tutaj.</p>{{/opinie.pokazuj}}
+  {{#opinie.link_google?}}<p class="reviews__more"><a href="{{opinie.link_google}}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google ›</a></p>{{/opinie.link_google?}}
+</section>
+
+<!-- ===== GODZINY (zegar) ===== -->
+<section class="panel" id="godziny" data-panel data-tytul="Godziny otwarcia" aria-labelledby="godziny-h">
+  <header class="panel__head">
+    <p class="eyebrow">Zegar na ścianie</p>
+    <h2 id="godziny-h">Kiedy jesteśmy</h2>
+  </header>
+  <p class="godziny__teraz" data-otwarte hidden></p>
+  {{#godziny?}}<table class="hours">
+    <caption>Godziny otwarcia warsztatu</caption>
+    {{#godziny}}<tr data-dni="{{numery}}"><th scope="row">{{dni_txt}}</th><td>{{godz_txt}}</td></tr>
+    {{/godziny}}<tr class="hours__sos"><th scope="row">Pomoc drogowa</th><td>całą dobę, 7 dni</td></tr>
+  </table>{{/godziny?}}
+  <p class="godziny__uwaga">Najlepiej umówić się wcześniej – <a href="#rezerwacja">przez kalendarz</a> albo <a href="tel:{{strona.kontakt.tel_link}}">telefonicznie</a>. Jak do nas trafić: <a href="#kontakt">kontakt i mapa</a>.</p>
+</section>
+
+<!-- ===== KONTAKT (telefon) ===== -->
+<section class="panel contact" id="kontakt" data-panel data-tytul="Kontakt" aria-labelledby="kontakt-h">
+  <header class="panel__head">
+    <p class="eyebrow">Telefon na ścianie</p>
+    <h2 id="kontakt-h">{{strona.kontakt.naglowek}}</h2>
+    <p class="panel__sub">{{strona.kontakt.wstep}}</p>
+  </header>
+  <ul class="contact__phones">
+    <li><span>Serwis i pomoc drogowa</span><a href="tel:{{strona.kontakt.tel_link}}">{{strona.kontakt.telefon}}</a></li>
+    {{#strona.kontakt.telefon2?}}<li><span>Telefon stacjonarny</span><a href="tel:{{strona.kontakt.tel2_link}}">{{strona.kontakt.telefon2}}</a></li>{{/strona.kontakt.telefon2?}}
+  </ul>
+  <ul class="contact__list" id="contact-list"></ul>
+  <div class="contact__social social-icons social-icons--labels" data-social></div>
+
+  <!-- mapa Google wczytuje się dopiero po kliknięciu (bez tego każde wejście na stronę łączyłoby się z Google) -->
+  <div class="map" data-map="{{strona.kontakt.mapa_embed}}">
+    <div class="map__placeholder">
+      <svg aria-hidden="true"><use href="#ik-pin"/></svg>
+      <p><b>{{strona.kontakt.adres}}</b></p>
+      <button type="button" class="btn btn--small">Pokaż mapę</button>
+      {{#strona.kontakt.mapa?}}<a href="{{strona.kontakt.mapa}}" target="_blank" rel="noopener">Wyznacz trasę w Google Maps ›</a>{{/strona.kontakt.mapa?}}
+      <small>Po kliknięciu „Pokaż mapę” wczyta się mapa Google (Google może zapisać pliki cookie).</small>
+    </div>
+  </div>
+
+  <form class="form" id="contact-form" method="post" action="#" novalidate>
+    <h3>Napisz do nas</h3>
+    <div class="form__row">
+      <label>Imię<input type="text" name="name" required autocomplete="name" maxlength="80"></label>
+      <label>E-mail<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
+    </div>
+    <label>Sprawa
+      <select name="session_type">
+        {{#oferta.zabiegi}}<option>{{tytul}}</option>
+        {{/oferta.zabiegi}}<option>Wycena naprawy</option>
+        <option>Inne</option>
+      </select>
+    </label>
+    <label>Wiadomość (marka, model, rocznik, co się dzieje)<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+    <p class="form__info">Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli odpowiedzieć. Szczegóły w <a href="polityka-prywatnosci.html" target="_blank">polityce prywatności</a>.</p>
+    <input type="text" name="strona" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true"><!-- pułapka na boty -->
+    <button type="submit" class="btn">Wyślij wiadomość</button>
+    <p class="form__status" id="form-status" role="status"></p>
+  </form>
+</section>
+
+<!-- ===== O WARSZTACIE (zdjęcie w ramce): o firmie, aktualności, galeria ===== -->
+<section class="panel" id="o-firmie" data-panel data-tytul="O warsztacie" aria-labelledby="o-firmie-h">
+  <div class="about">
     {{#o_firmie.zdjecie?}}<figure class="about__photo">
       <picture>
         {{#o_firmie.zdjecie_webp?}}<source type="image/webp" srcset="{{o_firmie.zdjecie_webp}}">{{/o_firmie.zdjecie_webp?}}
@@ -214,131 +618,45 @@
       <span>od roku</span><b>{{o_firmie.rok}}</b><span>Kolbudy</span>
     </div>{{/o_firmie.zdjecie}}
     <div class="about__text">
-      <p class="eyebrow"><i>03</i> Warsztat</p>
-      <h2 id="warsztat-h">{{o_firmie.naglowek}}</h2>
+      <p class="eyebrow">Zdjęcie w ramce</p>
+      <h2 id="o-firmie-h">{{o_firmie.naglowek}}</h2>
       {{{o_firmie.tekst_html}}}
     </div>
-    {{#o_firmie.liczby?}}<ul class="facts">
-      {{#o_firmie.liczby}}<li><strong>{{liczba}}</strong><span>{{opis}}</span></li>
-      {{/o_firmie.liczby}}</ul>{{/o_firmie.liczby?}}
   </div>
+  {{#o_firmie.liczby?}}<ul class="facts">
+    {{#o_firmie.liczby}}<li><strong>{{liczba}}</strong><span>{{opis}}</span></li>
+    {{/o_firmie.liczby}}</ul>{{/o_firmie.liczby?}}
 
-  {{#opinie.pokazuj}}
-  <div class="reviews" id="opinie">
-    <header class="reviews__head">
-      <div>
-        <p class="eyebrow">Opinie z Google</p>
-        <h2>{{opinie.naglowek}}</h2>
-      </div>
-      {{#opinie.ocena?}}<p class="reviews__score"><b>{{opinie.ocena}}</b><span class="stars" style="--ocena: {{opinie.ocena_num}}" aria-label="średnia ocena {{opinie.ocena}} na 5"></span>{{#opinie.liczba_opinii?}}<small>{{opinie.liczba_opinii}} opinii w Google</small>{{/opinie.liczba_opinii?}}</p>{{/opinie.ocena?}}
-    </header>
-    {{#opinie.sa_przyklady}}<p class="reviews__demo">Na razie przykładowe opinie – podmienimy je na prawdziwe z profilu Google warsztatu.</p>{{/opinie.sa_przyklady}}
-    <div class="slider" data-slider aria-roledescription="karuzela" aria-label="Opinie klientów">
-      <div class="slider__track" tabindex="0">
-        {{#opinie.lista}}
-        <figure class="review" aria-roledescription="slajd">
-          <span class="stars" style="--ocena: {{gwiazdki}}" aria-label="{{gwiazdki}} na 5 gwiazdek"></span>
-          <blockquote>{{tekst}}</blockquote>
-          <figcaption><span class="review__avatar" aria-hidden="true">{{inicjal}}</span><span><b>{{autor}}</b>{{#kiedy}}<small>{{kiedy}}</small>{{/kiedy}}</span>{{#przyklad}}<em class="review__tag">przykład</em>{{/przyklad}}</figcaption>
-        </figure>
-        {{/opinie.lista}}
-      </div>
-      <div class="slider__controls">
-        <button type="button" class="slider__btn" data-dir="-1" aria-label="Poprzednia opinia">‹</button>
-        <div class="slider__dots" role="group" aria-label="Wybierz opinię"></div>
-        <button type="button" class="slider__btn" data-dir="1" aria-label="Następna opinia">›</button>
-      </div>
-    </div>
-    {{#opinie.link_google?}}<p class="reviews__more"><a href="{{opinie.link_google}}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google ›</a></p>{{/opinie.link_google?}}
+  <!-- aktualności (content/wydarzenia/) – pokazują się tylko, gdy są aktualne wpisy -->
+  <div class="news" id="aktualnosci" hidden>
+    <h3 class="news__title">{{teksty.wydarzenia_naglowek}}</h3>
+    <div class="events__list" id="events-list"></div>
   </div>
-  {{/opinie.pokazuj}}
 
   <!-- galeria (zdjęcia: media/galeria/<kategoria>/; ukryta, gdy brak zdjęć) -->
   <div class="portfolio" id="galeria" hidden>
-    <header class="view__head view__head--small">
-      <p class="eyebrow">Galeria</p>
-      <h2>{{galeria.tytul}}</h2>
-      <p class="view__sub">{{galeria.podtytul}}</p>
-    </header>
+    <h3>{{galeria.tytul}}</h3>
+    <p class="panel__sub">{{galeria.podtytul}}</p>
     <div class="chips" id="filters" role="group" aria-label="Kategorie zdjęć"></div>
     <div class="gallery" id="gallery"></div>
     <div class="gallery__more" id="gallery-more" hidden>
       <button type="button" class="btn btn--ghost">Pokaż więcej zdjęć</button>
     </div>
   </div>
-  <a class="next" href="#rezerwacja">Dalej: <b>Umów termin</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ 04 · TERMIN (własny kalendarz: js/rezerwacje.js + rezerwacje/Kod.gs) ============ -->
-<section class="view" id="rezerwacja" data-view aria-labelledby="rezerwacja-h">
-  <header class="view__head">
-    <p class="eyebrow"><i>04</i> Termin</p>
-    <h2 id="rezerwacja-h">{{teksty.rezerwacja_naglowek}}</h2>
-    <p class="view__sub">{{teksty.rezerwacja_podtytul}}</p>
-  </header>
-  <ol class="steps">
-    {{#teksty.kroki}}<li><span>{{nr}}</span>{{tekst}}</li>
-    {{/teksty.kroki}}</ol>
-  <div class="booking__frame" id="booking"></div>
-  <a class="next" href="#kontakt">Dalej: <b>Kontakt i dojazd</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
-</section>
-
-<!-- ============ 05 · KONTAKT ============ -->
-<section class="view contact" id="kontakt" data-view aria-labelledby="kontakt-h">
-  <header class="view__head">
-    <p class="eyebrow"><i>05</i> Kontakt</p>
-    <h2 id="kontakt-h">{{strona.kontakt.naglowek}}</h2>
-    <p class="view__sub">{{strona.kontakt.wstep}}</p>
-  </header>
-  <div class="contact__grid">
-    <div class="contact__info">
-      <ul class="contact__phones">
-        <li><span>Serwis i pomoc drogowa</span><a href="tel:{{strona.kontakt.tel_link}}">{{strona.kontakt.telefon}}</a></li>
-        {{#strona.kontakt.telefon2?}}<li><span>Telefon stacjonarny</span><a href="tel:{{strona.kontakt.tel2_link}}">{{strona.kontakt.telefon2}}</a></li>{{/strona.kontakt.telefon2?}}
-      </ul>
-      <ul class="contact__list" id="contact-list"></ul>
-      {{#godziny?}}<table class="hours">
-        <caption>Godziny otwarcia</caption>
-        {{#godziny}}<tr data-dni="{{numery}}"><th scope="row">{{dni_txt}}</th><td>{{godz_txt}}</td></tr>
-        {{/godziny}}<tr class="hours__sos"><th scope="row">Pomoc drogowa</th><td>całą dobę, 7 dni</td></tr>
-      </table>{{/godziny?}}
-      <div class="contact__social social-icons social-icons--labels" data-social></div>
-    </div>
-
-    <div class="contact__side">
-      <!-- mapa Google wczytuje się dopiero po kliknięciu (bez tego każde wejście na stronę łączyłoby się z Google) -->
-      <div class="map" data-map="{{strona.kontakt.mapa_embed}}">
-        <div class="map__placeholder">
-          <svg aria-hidden="true"><use href="#ik-pin"/></svg>
-          <p><b>{{strona.kontakt.adres}}</b></p>
-          <button type="button" class="btn btn--small">Pokaż mapę</button>
-          {{#strona.kontakt.mapa?}}<a href="{{strona.kontakt.mapa}}" target="_blank" rel="noopener">Wyznacz trasę w Google Maps ›</a>{{/strona.kontakt.mapa?}}
-          <small>Po kliknięciu „Pokaż mapę” wczyta się mapa Google (Google może zapisać pliki cookie).</small>
-        </div>
-      </div>
-
-      <form class="form" id="contact-form" method="post" action="#" novalidate>
-        <h3>Napisz do nas</h3>
-        <div class="form__row">
-          <label>Imię<input type="text" name="name" required autocomplete="name" maxlength="80"></label>
-          <label>E-mail<input type="email" name="email" required autocomplete="email" maxlength="120"></label>
-        </div>
-        <label>Sprawa
-          <select name="session_type">
-            {{#oferta.zabiegi}}<option>{{tytul}}</option>
-            {{/oferta.zabiegi}}<option>Wycena naprawy</option>
-            <option>Inne</option>
-          </select>
-        </label>
-        <label>Wiadomość (marka, model, rocznik, co się dzieje)<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
-        <p class="form__info">Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli odpowiedzieć. Szczegóły w <a href="polityka-prywatnosci.html" target="_blank">polityce prywatności</a>.</p>
-        <input type="text" name="strona" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true"><!-- pułapka na boty -->
-        <button type="submit" class="btn">Wyślij wiadomość</button>
-        <p class="form__status" id="form-status" role="status"></p>
-      </form>
-    </div>
   </div>
-</section>
+  <nav class="szuflada__dalej" aria-label="Rozejrzyj się dalej">
+    <p>Rozejrzyj się dalej</p>
+    <a href="#uslugi" data-miejsce=""><svg aria-hidden="true"><use href="#ik-klucz"/></svg>Usługi</a>
+    <a href="#rezerwacja"><svg aria-hidden="true"><use href="#ik-kalendarz"/></svg>Termin</a>
+    <a href="#pomoc"><svg aria-hidden="true"><use href="#ik-laweta"/></svg>Pomoc 24/7</a>
+    <a href="#opinie"><svg aria-hidden="true"><use href="#ik-gwiazda"/></svg>Opinie</a>
+    <a href="#godziny"><svg aria-hidden="true"><use href="#ik-zegar"/></svg>Godziny</a>
+    <a href="#kontakt"><svg aria-hidden="true"><use href="#ik-tel"/></svg>Kontakt</a>
+    <a href="#o-firmie"><svg aria-hidden="true"><use href="#ik-warsztat"/></svg>O nas</a>
+  </nav>
+</aside>
 
 <footer class="footer">
   {{#teksty.stopka_napis?}}<p class="footer__napis">{{teksty.stopka_napis}}</p>{{/teksty.stopka_napis?}}
@@ -385,6 +703,8 @@
   <symbol id="ik-lift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="17" r="4.5"/><circle cx="12" cy="17" r="1.6"/><path d="M12 2v8M8.5 5.5L12 2l3.5 3.5M4 12.5V8M20 12.5V8"/></symbol>
   <symbol id="ik-swiatlo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="11" height="8" rx="4"/><path d="M16 7l5-2M16 12h6M16 17l5 2"/></symbol>
   <symbol id="ik-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-6h5l2 6M9 10l-1-3H5M14 10l2-3h3M19 16l-3-6"/></symbol>
+  <symbol id="ik-kolo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5"/></symbol>
+  <symbol id="ik-gwiazda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
 </svg>
 
 <script src="js/config.js"></script>

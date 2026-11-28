@@ -6,7 +6,7 @@
   const czesc = (nazwa, fn) => {
     try { fn(); } catch (e) {
       console.error(`[${nazwa}]`, e);
-      if (nazwa === "widoki") document.documentElement.classList.replace("js", "no-js");   // ekrany jeden pod drugim
+      if (nazwa === "warsztat") document.documentElement.classList.replace("js", "no-js");   // treść pod sceną, bez szuflady
     }
   };
   // zdjęcie: wersja WebP (mniejsza), a gdyby przeglądarka jej nie wyświetliła – JPG
@@ -65,67 +65,137 @@
     });
   });
 
-  /* ---------- ekrany (wersja B): każdy section[data-view] to osobny ekran, adres #id wybiera ekran ----------
-     Działa „wstecz” w przeglądarce i linki do elementów w środku ekranu (np. #opinie → ekran Warsztat).
-     Przejście: View Transitions API (gdy jest), kierunek animacji wg kolejności ekranów. */
-  czesc("widoki", () => {
-    const views = [...document.querySelectorAll("[data-view]")];
-    if (!views.length) return;
-    const ids = views.map(v => v.id);
-    const linki = [...document.querySelectorAll("[data-nav]")];
+  /* ---------- warsztat (wersja C): scena + szuflada ----------
+     Przedmiot w scenie to link #uslugi, #rezerwacja… – adres wybiera panel w szufladzie (section[data-panel]).
+     #warsztat (albo pusty adres) zamyka szufladę. Działa „wstecz” w przeglądarce i linki do elementów w panelu (#galeria).
+     data-miejsce na linku = filtr kafelków usług (silnik, kola…; puste = wszystkie). */
+  const filtrUslug = { ustaw: () => {} };      // wypełnia część „uslugi”
+  czesc("warsztat", () => {
+    const szuflada = $("#szuflada");
+    const panele = [...document.querySelectorAll("[data-panel]")];
+    if (!szuflada || !panele.length) return;
+    const tresc = $("[data-szuflada-tresc]");
+    const gdzie = $("[data-gdzie]");
     const bezRuchu = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!document.startViewTransition) document.documentElement.classList.add("bez-vt");
-    let obecny = null;
+    const tytulStrony = document.title;
+    let otwarty = null, opener = null;
+    szuflada.inert = true;
+
     const cel = hash => {
       let id = String(hash || "").replace(/^#/, "");
       try { id = decodeURIComponent(id); } catch {}
-      if (!id) return { v: views[0] };
-      const el = document.getElementById(id);
-      if (!el) return { v: views[0] };
-      const v = el.closest("[data-view]");
-      return v ? { v, el: el === v ? null : el } : null;    // np. #tresc (link „przejdź do treści”) – bez zmiany ekranu
+      const el = id && document.getElementById(id);
+      if (!el) return null;
+      const p = el.closest("[data-panel]");
+      return p ? { p, el: el === p ? null : el } : null;
     };
-    const pokaz = ({ v, el }, { anim = true, fokus = true } = {}) => {
-      if (v === obecny) { if (el) el.scrollIntoView({ behavior: bezRuchu.matches ? "auto" : "smooth" }); return; }
-      const poprz = obecny;
-      obecny = v;
-      document.documentElement.dataset.kierunek = poprz && ids.indexOf(v.id) < ids.indexOf(poprz.id) ? "wstecz" : "dalej";
-      const zmien = () => {
-        views.forEach(x => x.classList.toggle("is-active", x === v));
-        linki.forEach(a => (a.dataset.nav === v.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-        if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
-        if (fokus) {   // czytnik ekranu i klawiatura zaczynają od nagłówka nowego ekranu
-          const h = (el || v).querySelector("h1, h2");
-          if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-        }
-        window.dispatchEvent(new Event("resize"));            // np. kropki slidera liczą się od nowa
-        document.dispatchEvent(new CustomEvent("widok", { detail: v.id }));
-      };
-      if (anim && poprz && document.startViewTransition && !bezRuchu.matches) document.startViewTransition(zmien);
-      else zmien();
+    const otworz = ({ p, el }, { fokus = true } = {}) => {
+      const zmiana = p !== otwarty;
+      otwarty = p;
+      panele.forEach(x => x.classList.toggle("is-active", x === p));
+      gdzie.textContent = p.dataset.tytul || "";
+      document.title = `${p.dataset.tytul} · ${tytulStrony}`;
+      szuflada.inert = false;
+      document.documentElement.classList.add("szuflada-otwarta");
+      document.querySelectorAll(".spot").forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === "#" + p.id && (p.id !== "uslugi" || a.dataset.miejsce === (filtrUslug.obecny || ""))));
+      if (zmiana) { tresc.scrollTo(0, 0); p.classList.remove("wjazd"); void p.offsetWidth; p.classList.add("wjazd"); }
+      if (el) el.scrollIntoView({ behavior: bezRuchu.matches ? "auto" : "smooth" });
+      // telefon: szuflada zakrywa ekran – strona pod nią się nie przewija
+      if (fokus) {
+        const h = (el || p).querySelector("h2, h3") || p;
+        h.tabIndex = -1; h.focus({ preventScroll: true });
+      }
+      window.dispatchEvent(new Event("resize"));            // kropki slidera liczą się od nowa
     };
-    window.addEventListener("hashchange", () => { const c = cel(location.hash); if (c) pokaz(c); });
-    pokaz(cel(location.hash) || { v: views[0] }, { anim: false, fokus: false });
-    // kliknięcie aktywnej pozycji menu – powrót na górę ekranu
-    linki.forEach(a => a.addEventListener("click", e => {
-      if (obecny && a.dataset.nav === obecny.id && location.hash === "#" + obecny.id) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    }));
+    const zamknij = () => {
+      if (!otwarty) return;
+      otwarty = null;
+      document.documentElement.classList.remove("szuflada-otwarta");
+      document.title = tytulStrony;
+      document.querySelectorAll(".spot.is-active").forEach(a => a.classList.remove("is-active"));
+      szuflada.inert = true;
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    };
+    const trasa = (opcje) => { const c = cel(location.hash); c ? otworz(c, opcje) : zamknij(); };
+
+    // kliknięcie przedmiotu / linku: zapamiętaj filtr usług i skąd przyszliśmy (tam wróci fokus po zamknięciu)
+    document.addEventListener("click", e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!szuflada.contains(a)) opener = a;
+      if (a.hasAttribute("data-miejsce")) filtrUslug.ustaw(a.dataset.miejsce);
+      else if (a.getAttribute("href") === "#uslugi") filtrUslug.ustaw("");
+      if (a.getAttribute("href") === location.hash) { e.preventDefault(); trasa(); }   // ten sam adres – hashchange nie przyjdzie
+      document.querySelector("[data-podpowiedz]")?.classList.add("is-ukryta");
+    });
+    window.addEventListener("hashchange", () => trasa());
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !otwarty || document.querySelector("dialog[open]") || !$("#lightbox").hidden) return;
+      location.hash = "#warsztat";
+    });
+    trasa({ fokus: false });
   });
 
-  /* ---------- usługi: filtry grup i okienka „na czym to polega” (<dialog>) ---------- */
+  /* ---------- scena: pora dnia, zegar, kalendarz, podpisy, przewinięcie na telefonie ---------- */
+  czesc("scena", () => {
+    const scena = $("#warsztat");
+    if (!scena) return;
+    // podpisy: prostokąt pod tekstem dopasowany do jego długości
+    document.querySelectorAll(".etykieta").forEach(g => {
+      const t = g.querySelector("text"), r = g.querySelector("rect");
+      const w = t.getComputedTextLength() + 28;
+      r.setAttribute("x", -w / 2); r.setAttribute("y", -19); r.setAttribute("width", w); r.setAttribute("height", 34); r.setAttribute("rx", 17);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("y", 4);
+    });
+    if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll(".etykieta").forEach(g => {
+      const t = g.querySelector("text"), r = g.querySelector("rect"), w = t.getComputedTextLength() + 28;
+      r.setAttribute("x", -w / 2); r.setAttribute("width", w);
+    }));
+    // zegar: prawdziwa godzina
+    const h = $('[data-zegar="h"]'), m = $('[data-zegar="m"]');
+    const tyk = () => {
+      const d = new Date();
+      h.setAttribute("transform", `rotate(${(d.getHours() % 12) * 30 + d.getMinutes() / 2} 1330 178)`);
+      m.setAttribute("transform", `rotate(${d.getMinutes() * 6} 1330 178)`);
+    };
+    tyk(); setInterval(tyk, 30000);
+    // kalendarz: dzisiejsza data
+    const d = new Date();
+    $('[data-kal="dzien"]').textContent = d.getDate();
+    $('[data-kal="mies"]').textContent = MIES_KR ? String(MIES_KR[d.getMonth()]).toUpperCase() : "";
+    // telefon: scena szersza niż ekran – startujemy od środka (auto), dalej przesuwa się palcem
+    const przew = $("[data-przewijak]");
+    const doSrodka = () => { if (przew.scrollWidth > przew.clientWidth + 4) przew.scrollLeft = (przew.scrollWidth - przew.clientWidth) * 0.5; };
+    doSrodka();
+    przew.addEventListener("scroll", () => $("[data-podpowiedz]")?.classList.add("is-ukryta"), { once: true, passive: true });
+  });
+
+  /* ---------- usługi: filtr wg miejsca w warsztacie i okienka „na czym to polega” (<dialog>) ---------- */
   czesc("uslugi", () => {
     const tiles = [...document.querySelectorAll("[data-tiles] .tile")];
     const chips = $("[data-chips]");
+    const tytul = $("[data-uslugi-tytul]");
     const numeruj = () => tiles.filter(t => !t.hidden).forEach((t, i) => {
       t.style.setProperty("--i", Math.min(i, 12));
       t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";   // animacja od nowa
     });
+    filtrUslug.ustaw = miejsce => {
+      miejsce = miejsce || "";
+      if (miejsce && !tiles.some(t => t.dataset.miejsce === miejsce)) miejsce = "";
+      filtrUslug.obecny = miejsce;
+      let nazwa = "";
+      chips?.querySelectorAll("button").forEach(x => {
+        const on = x.dataset.miejsce === miejsce;
+        x.setAttribute("aria-pressed", on);
+        if (on && miejsce) nazwa = x.firstChild.textContent.trim();
+      });
+      tiles.forEach(t => (t.hidden = !!miejsce && t.dataset.miejsce !== miejsce));
+      if (tytul) tytul.textContent = nazwa || tytul.dataset.uslugiTytul;
+      numeruj();
+    };
     chips?.addEventListener("click", e => {
       const b = e.target.closest("button");
-      if (!b) return;
-      chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      tiles.forEach(t => (t.hidden = b.dataset.kat !== "all" && t.dataset.kat !== b.dataset.kat));
-      numeruj();
+      if (b) filtrUslug.ustaw(b.dataset.miejsce);
     });
     numeruj();
     document.addEventListener("click", e => {
@@ -391,6 +461,12 @@
   });
 
   /* ---------- godziny otwarcia: dzisiejszy dzień w tabeli i „otwarte teraz” w banerze ---------- */
+  // pora dnia w scenie: otwarte = dzień (brama w górze), zamknięte = noc (brama w dół, świeci kogut). Podgląd: ?pora=noc / ?pora=dzien
+  const ustawPore = otwarte => {
+    const p = new URLSearchParams(location.search).get("pora");
+    document.documentElement.dataset.pora = p === "noc" || p === "dzien" ? p : (otwarte ? "dzien" : "noc");
+  };
+  ustawPore(true);
   czesc("godziny", () => {
     const g = cfg.godziny || [];
     if (!g.length) return;
@@ -421,6 +497,7 @@
       html = `Warsztat teraz zamknięty${tekst ? ` – zapraszamy ${esc(tekst)}` : ""}. <b>Pomoc drogowa działa całą dobę.</b>`;
     }
     els.forEach(el => { el.innerHTML = html; el.classList.toggle("is-open", otwarte); el.hidden = false; });
+    ustawPore(otwarte);
   });
 
   /* ---------- mapa Google: dopiero po kliknięciu (bez połączeń z Google przy wejściu na stronę) ---------- */
