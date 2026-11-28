@@ -400,7 +400,7 @@
     document.querySelectorAll(".hours tr[data-dni]").forEach(tr => {
       if (tr.dataset.dni.split(",").map(Number).includes(dzien)) tr.classList.add("is-today");
     });
-    const dzis = g.find(x => x.dni.includes(dzien));
+    const dzis = g.find(x => x.dni.includes(dzien) && x.od);   // wpis „nieczynne” ma puste godziny
     const dzisEl = $("[data-dzis]");
     if (dzisEl) dzisEl.textContent = dzis ? `Dziś ${dzis.od}–${dzis.do}` : "Dziś nieczynne";
     const els = document.querySelectorAll("[data-otwarte]");
@@ -415,7 +415,7 @@
       for (let i = 0; i < 7 && !tekst; i++) {
         const d = ((dzien - 1 + i) % 7) + 1;
         const x = g.find(y => y.dni.includes(d));
-        if (!x || (i === 0 && hm >= x.od)) continue;
+        if (!x || !x.od || (i === 0 && hm >= x.od)) continue;
         tekst = i === 0 ? `dziś od ${x.od}` : i === 1 ? `jutro od ${x.od}` : `${DNI[d % 7]} od ${x.od}`;
       }
       html = `Warsztat teraz zamknięty${tekst ? ` – zapraszamy ${esc(tekst)}` : ""}. <b>Pomoc drogowa działa całą dobę.</b>`;

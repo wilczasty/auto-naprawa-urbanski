@@ -30,6 +30,7 @@
   <script type="application/ld+json">{{{jsonld}}}</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/fonty.css">
+  <link rel="stylesheet" href="css/kierowca.css">
 </head>
 <body>
 <a class="skip-link" href="#tresc">Przejdź do treści</a>
@@ -46,7 +47,8 @@
     <a href="#uslugi" data-nav="uslugi"><svg aria-hidden="true"><use href="#ik-klucz"/></svg><i>02</i><span>Usługi</span></a>
     <a href="#warsztat" data-nav="warsztat"><svg aria-hidden="true"><use href="#ik-warsztat"/></svg><i>03</i><span>Warsztat</span></a>
     <a href="#rezerwacja" data-nav="rezerwacja"><svg aria-hidden="true"><use href="#ik-kalendarz"/></svg><i>04</i><span>Termin</span></a>
-    <a href="#kontakt" data-nav="kontakt"><svg aria-hidden="true"><use href="#ik-pin"/></svg><i>05</i><span>Kontakt</span></a>
+    <a href="#kierowca" data-nav="kierowca"><svg aria-hidden="true"><use href="#ik-silnik"/></svg><i>05</i><span>Kierowca</span></a>
+    <a href="#kontakt" data-nav="kontakt"><svg aria-hidden="true"><use href="#ik-pin"/></svg><i>06</i><span>Kontakt</span></a>
   </nav>
 
   <div class="rail__bottom">
@@ -55,6 +57,7 @@
       <span class="rail__sos-label"><span class="puls" aria-hidden="true"></span>Pomoc drogowa 24/7</span>
       <b>{{strona.pomoc_drogowa.telefon}}</b>
     </a>
+    <button type="button" class="rail__gps" data-utknalem data-tel="{{strona.pomoc_drogowa.tel_link}}"><svg aria-hidden="true"><use href="#ik-pin"/></svg>Utknąłem – wyślij lokalizację</button>
     <div class="rail__social social-icons" data-social></div>
   </div>
 
@@ -113,6 +116,11 @@
       <b>{{strona.pomoc_drogowa.telefon}}</b>
       <span class="dash__note">{{strona.pomoc_drogowa.opis}}</span>
     </a>
+    <button type="button" class="dash__item dash__item--gps" data-utknalem data-tel="{{strona.pomoc_drogowa.tel_link}}">
+      <span class="dash__label"><svg aria-hidden="true"><use href="#ik-pin"/></svg>Utknąłeś na drodze?</span>
+      <b>Wyślij nam lokalizację</b>
+      <span class="dash__note">Telefon pobierze Twoje położenie i przygotuje SMS z mapą – nie musisz tłumaczyć, gdzie stoisz.</span>
+    </button>
     {{#godziny?}}<a class="dash__item" href="#kontakt">
       <span class="dash__label">Godziny warsztatu</span>
       <b data-dzis>Kolbudy</b>
@@ -255,6 +263,16 @@
   </div>
   {{/opinie.pokazuj}}
 
+  <!-- przed/po (js/kierowca.js; zdjęcia: js/config.js → przedPo; bez zdjęć = przykład z rysunkiem) -->
+  <div class="przedpo" id="przed-po">
+    <header class="view__head view__head--small">
+      <p class="eyebrow">Przed i po</p>
+      <h2>Zobacz różnicę</h2>
+      <p class="view__sub">Przesuń suwak, żeby porównać stan przed naprawą i po niej.</p>
+    </header>
+    <div class="przedpo__lista" data-przedpo></div>
+  </div>
+
   <!-- galeria (zdjęcia: media/galeria/<kategoria>/; ukryta, gdy brak zdjęć) -->
   <div class="portfolio" id="galeria" hidden>
     <header class="view__head view__head--small">
@@ -282,13 +300,64 @@
     {{#teksty.kroki}}<li><span>{{nr}}</span>{{tekst}}</li>
     {{/teksty.kroki}}</ol>
   <div class="booking__frame" id="booking"></div>
+  <a class="next" href="#kierowca">Dalej: <b>Dla kierowcy</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
+</section>
+
+<!-- ============ 05 · KIEROWCA (js/kierowca.js) ============ -->
+<section class="view kierowca" id="kierowca" data-view aria-labelledby="kierowca-h">
+  <header class="view__head">
+    <p class="eyebrow"><i>05</i> Kierowca</p>
+    <h2 id="kierowca-h">Dla kierowcy</h2>
+    <p class="view__sub">Co znaczą kontrolki, kiedy wypada serwis, co sprawdzić przed sezonem i jak idzie Twoja naprawa.</p>
+  </header>
+  <nav class="kier-skroty" aria-label="Na tym ekranie">
+    <a href="#kontrolki">Kontrolki</a><a href="#przypomnienie">Przypomnienie o serwisie</a><a href="#checklisty">Przed sezonem</a><a href="#status">Status naprawy</a>
+  </nav>
+
+  <div class="utknalem">
+    <svg class="utknalem__ikona" aria-hidden="true"><use href="#ik-laweta"/></svg>
+    <div>
+      <h3>Utknąłeś na drodze?</h3>
+      <p>Jednym przyciskiem wyślesz nam SMS z dokładnym miejscem na mapie. Telefon zapyta o zgodę na lokalizację.</p>
+    </div>
+    <div class="utknalem__przyciski">
+      <button type="button" class="btn btn--alarm" data-utknalem data-tel="{{strona.pomoc_drogowa.tel_link}}"><svg aria-hidden="true"><use href="#ik-pin"/></svg>Wyślij lokalizację</button>
+      <a class="btn btn--ghost" href="tel:{{strona.pomoc_drogowa.tel_link}}"><svg aria-hidden="true"><use href="#ik-tel"/></svg>{{strona.pomoc_drogowa.telefon}}</a>
+    </div>
+  </div>
+
+  <section class="kier-blok" id="kontrolki" aria-labelledby="kontrolki-h">
+    <h3 class="kier-blok__tytul" id="kontrolki-h">Co oznacza ta kontrolka?</h3>
+    <p class="kier-blok__sub">Kliknij kontrolkę, która świeci się w Twoim aucie. <b class="k-czerwona">Czerwona</b> – zatrzymaj się. <b class="k-zolta">Żółta / pomarańczowa</b> – umów wizytę.</p>
+    <div class="kontrolki" data-kontrolki data-tel="{{strona.pomoc_drogowa.tel_link}}" data-tel-txt="{{strona.pomoc_drogowa.telefon}}"></div>
+    <p class="kier-uwaga">Symbole i kolory różnią się między markami – najważniejsza jest instrukcja Twojego auta. To nie jest diagnoza: masz wątpliwość albo auto zachowuje się inaczej niż zwykle? Zadzwoń, zanim pojedziesz dalej.</p>
+  </section>
+
+  <section class="kier-blok" id="przypomnienie" aria-labelledby="przyp-h">
+    <h3 class="kier-blok__tytul" id="przyp-h">Przypomnienie o serwisie</h3>
+    <p class="kier-blok__sub">Wpisz, kiedy ostatnio był serwis – policzymy następny termin i dodasz go do kalendarza w telefonie. Nic nie zapisujemy.</p>
+    <div data-przypomnienie></div>
+  </section>
+
+  <section class="kier-blok" id="checklisty" aria-labelledby="check-h">
+    <h3 class="kier-blok__tytul" id="check-h">Przed sezonem</h3>
+    <p class="kier-blok__sub">Odhaczaj, co już sprawdzone (zapamiętamy to w tej przeglądarce). Resztę zrobimy za Ciebie.</p>
+    <div data-checklisty></div>
+  </section>
+
+  <section class="kier-blok" id="status" aria-labelledby="status-h">
+    <h3 class="kier-blok__tytul" id="status-h">Status naprawy</h3>
+    <p class="kier-blok__sub">Wpisz numer zlecenia z potwierdzenia przyjęcia auta.</p>
+    <div data-status></div>
+  </section>
+
   <a class="next" href="#kontakt">Dalej: <b>Kontakt i dojazd</b><svg aria-hidden="true"><use href="#ik-strzalka"/></svg></a>
 </section>
 
-<!-- ============ 05 · KONTAKT ============ -->
+<!-- ============ 06 · KONTAKT ============ -->
 <section class="view contact" id="kontakt" data-view aria-labelledby="kontakt-h">
   <header class="view__head">
-    <p class="eyebrow"><i>05</i> Kontakt</p>
+    <p class="eyebrow"><i>06</i> Kontakt</p>
     <h2 id="kontakt-h">{{strona.kontakt.naglowek}}</h2>
     <p class="view__sub">{{strona.kontakt.wstep}}</p>
   </header>
@@ -361,6 +430,7 @@
 
 <!-- ============ IKONY (24×24, rysowane kreską) ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ik-silnik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h2V7h3V5.5h5V7h2l2 2.5h2.5v6H19L17 18H9l-2-2.5H5zM2.5 10.5v4M5 12H2.5"/></symbol>
   <symbol id="ik-dom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
   <symbol id="ik-warsztat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21V9l10-6 10 6v12M6 21v-9h12v9M6 15h12M6 18h12"/></symbol>
   <symbol id="ik-kalendarz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2"/></symbol>
@@ -395,5 +465,6 @@
 <script src="js/rezerwacje.js"></script>
 <script src="js/main.js"></script>
 <script src="js/swieta.js"></script>
+<script src="js/kierowca.js"></script>
 </body>
 </html>

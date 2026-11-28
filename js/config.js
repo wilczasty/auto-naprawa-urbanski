@@ -12,4 +12,15 @@ window.SITE_CONFIG = {
   // i są dopisywane do tych ustawień w js/dane.js przy budowaniu strony.
   // Skrypt Google bierze nazwy i czas pakietów z tego samego cennika (opublikowany rezerwacje.json).
 
+  // STATUS NAPRAWY (ekran „Kierowca”, js/kierowca.js): adres arkusza Google opublikowanego jako CSV
+  // (Plik → Udostępnij → Opublikuj w internecie → CSV). Kolumny: numer, etap (1–5), uwagi, data.
+  // Etapy: 1 przyjęte, 2 diagnoza, 3 czekamy na części, 4 w naprawie, 5 gotowe do odbioru.
+  // W arkuszu TYLKO numer zlecenia – bez nazwisk i numerów rejestracyjnych (arkusz jest publiczny).
+  // Puste = tryb pokazowy (przykładowe numery 1001–1005).
+  statusNaprawyUrl: "",
+
+  // PRZED / PO (ekran „Warsztat”): pary zdjęć, np. { przed: "media/przedpo/progi-przed.jpg", po: "media/przedpo/progi-po.jpg", opis: "Progi – usunięta korozja" }
+  // Pusta lista = przykład z rysunkiem tarczy hamulcowej (oznaczony „przykład”).
+  przedPo: [],
+
 };
