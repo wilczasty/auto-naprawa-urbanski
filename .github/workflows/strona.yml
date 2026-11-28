@@ -41,6 +41,14 @@ jobs:
             cd ../wersja-b && npm ci && npm run build
             cp -r _site "$GITHUB_WORKSPACE/_site/wersja-b"
           fi
+      # wersja C („Wejdź do warsztatu”, gałąź wersja-c) pod …/wersja-c/ – tak samo jak wersja B
+      - name: Wersja C (podgląd)
+        run: |
+          if git rev-parse --verify -q origin/wersja-c >/dev/null; then
+            git worktree add ../wersja-c origin/wersja-c
+            cd ../wersja-c && npm ci && npm run build
+            cp -r _site "$GITHUB_WORKSPACE/_site/wersja-c"
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
