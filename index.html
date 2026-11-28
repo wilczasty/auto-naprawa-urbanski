@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SZABLON (wersja B – „offroad”): pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/.
+<!-- SZABLON (wersja D – układ B, wygląd A): pola w podwójnych klamrach wypełnia build/build.mjs treściami z content/.
      Strona działa jak aplikacja: każdy <section data-view> to osobny ekran, przełączany menu (js/main.js → „widoki”).
      Bez JavaScriptu ekrany po prostu stoją jeden pod drugim. -->
 <html lang="pl" class="no-js">
@@ -37,7 +37,7 @@
 <!-- ============ PANEL BOCZNY (komputer) / GÓRNY PASEK + DOLNE MENU (telefon) ============ -->
 <header class="rail" id="nav">
   <a href="#start" class="rail__logo" aria-label="Auto-Naprawa Aleksander Urbański – start">
-    <span class="rail__badge" aria-hidden="true">AU</span>
+    <svg class="rail__badge" viewBox="0 0 48 48" aria-hidden="true"><use href="#ik-klucz"/></svg>
     <span class="rail__name">Auto-Naprawa<small>Aleksander Urbański</small></span>
   </a>
 
@@ -73,7 +73,7 @@
     <img src="{{strona.hero.zdjecie}}"{{#strona.hero.srcset?}} srcset="{{strona.hero.srcset}}" sizes="100vw"{{/strona.hero.srcset?}} alt="" fetchpriority="high">
   </picture>{{/strona.hero.zdjecie?}}
   <div class="hero__content">
-    <p class="hero__since"><span>Kolbudy</span><span>{{strona.hero.napis}}</span></p>
+    <p class="hero__since"><span>{{strona.hero.napis}}</span></p>
     <h1>{{{strona.hero.tytul_html}}}</h1>
     <p class="hero__lead">{{{strona.hero.opis_html}}}</p>
     <div class="hero__cta">
@@ -103,7 +103,7 @@
       <g class="kolo"><circle cx="450" cy="216" r="54" class="opona"/><circle cx="450" cy="216" r="47" class="bieznik"/><circle cx="450" cy="216" r="26" class="l"/><path class="l" d="M450 190 V242 M424 216 H476"/><circle cx="450" cy="216" r="6" class="akcent-f"/></g>
       <path class="grunt" d="M0 272 H620"/>
     </svg>
-    <div class="hero__slad"></div>
+    <div class="hero__droga"></div>
   </div>
 
   <!-- „deska rozdzielcza”: najważniejsze informacje w kafelkach -->
@@ -202,7 +202,7 @@
 </section>
 
 <!-- ============ 03 · WARSZTAT: o firmie, opinie, galeria ============ -->
-<section class="view" id="warsztat" data-view aria-labelledby="warsztat-h">
+<section class="view view--jasny" id="warsztat" data-view aria-labelledby="warsztat-h">
   <div class="about" id="o-firmie">
     {{#o_firmie.zdjecie?}}<figure class="about__photo">
       <picture>
@@ -210,8 +210,10 @@
         <img src="{{o_firmie.zdjecie}}" alt="Warsztat Auto-Naprawa Aleksander Urbański" loading="lazy">
       </picture>
       {{#o_firmie.podpis_zdjecia?}}<figcaption>{{o_firmie.podpis_zdjecia}}</figcaption>{{/o_firmie.podpis_zdjecia?}}
-    </figure>{{/o_firmie.zdjecie?}}{{^o_firmie.zdjecie}}<div class="about__stamp" aria-hidden="true">
-      <span>od roku</span><b>{{o_firmie.rok}}</b><span>Kolbudy</span>
+    </figure>{{/o_firmie.zdjecie?}}{{^o_firmie.zdjecie}}<div class="about__plate" aria-hidden="true">
+      <span class="about__plate-top">Auto-Naprawa</span>
+      <span class="about__plate-year">{{o_firmie.rok}}</span>
+      <span class="about__plate-bottom">Kolbudy</span>
     </div>{{/o_firmie.zdjecie}}
     <div class="about__text">
       <p class="eyebrow"><i>03</i> Warsztat</p>
@@ -270,7 +272,7 @@
 </section>
 
 <!-- ============ 04 · TERMIN (własny kalendarz: js/rezerwacje.js + rezerwacje/Kod.gs) ============ -->
-<section class="view" id="rezerwacja" data-view aria-labelledby="rezerwacja-h">
+<section class="view view--jasny view--beton" id="rezerwacja" data-view aria-labelledby="rezerwacja-h">
   <header class="view__head">
     <p class="eyebrow"><i>04</i> Termin</p>
     <h2 id="rezerwacja-h">{{teksty.rezerwacja_naglowek}}</h2>
